@@ -2,7 +2,7 @@
 # AUTO-ELEVAZIONE PRIVILEGI AMMINISTRATORE E NASCONDIMENTO CONSOLE - CON LOG DEBUG
 # ==============================================================================
 $global:DebugStartup = $false  # Metti a $true se vuoi VEDERE gli errori rossi all'avvio
-$scriptVersion = "v4.0.12"  # storico modifiche in CHANGELOG.md
+$scriptVersion = "v4.0.15"  # storico modifiche in CHANGELOG.md
 $global:StartLogFile = Join-Path $env:TEMP "Bino_Startup_Log.txt"
 
 # Funzione di log avvio (prima che parta la GUI)
@@ -165,6 +165,26 @@ function Test-DirWritable {
     try { [System.IO.File]::WriteAllText($probe, "x"); Remove-Item -LiteralPath $probe -Force -ErrorAction SilentlyContinue; return $true }
     catch { return $false }
 }
+# v4.0.15: la cartella Report puo' essere cancellata o spostata mentre lo strumento e' aperto (poi i comandi non
+# riuscivano a salvare i CSV). Prima di ogni comando la ricreo se manca; se non si puo', ripiego su %TEMP%\Bino_Output.
+function Confirm-OutputDir {
+    try {
+        if ($global:OutputDir -and -not (Test-Path -LiteralPath $global:OutputDir -PathType Container)) {
+            $old = $global:OutputDir
+            try {
+                New-Item -ItemType Directory -Path $old -Force -ErrorAction Stop | Out-Null
+                Write-StartLog "Cartella output ricreata: $old"
+                try { Write-Log "[INFO] La cartella di output non esisteva piu': ricreata in $old" } catch { $null = $_ }
+            } catch {
+                $fallback = Join-Path $env:TEMP "Bino_Output"
+                New-Item -ItemType Directory -Path $fallback -Force -ErrorAction SilentlyContinue | Out-Null
+                $global:OutputDir = $fallback
+                Write-StartLog "Cartella output non ricreabile ($old): uso $fallback"
+                try { Write-Log "[AVVISO] Cartella di output non ricreabile ($old): i file vengono salvati in $fallback" } catch { $null = $_ }
+            }
+        }
+    } catch { $null = $_ }
+}
 if (-not (Test-DirWritable $global:OutputDir)) {
     Write-StartLog "Cartella script non scrivibile ($global:OutputDir) - uso %TEMP%\Bino_Output"
     $global:OutputDir = Join-Path $env:TEMP "Bino_Output"
@@ -287,12 +307,13 @@ function Wait-UiPump {
 
 function Write-Log {
     param([string]$text, [string]$status = "")
+    Sync-WaitOverlay
     $t = "$text $status".ToLower()
     if ($status -like "*esecuzione*" -or $status -like "*Attendere*" -or $text -like "*Avvio operazione*") {
         if ($global:waitForm -eq $null) { Show-WaitOverlay -msg $text }
     }
     if ($global:waitForm -ne $null -and $text.Length -gt 5 -and $text -notlike '*`[INFO`]*' -and $text.Length -lt 80) {
-        try { $global:waitForm.Text = $text; $global:waitForm.Controls[0].Text = $text } catch { Write-StartLog "Errore ignorato: $_" }
+        Set-WaitOverlayText -Msg $text
     }
     Write-LogCore $text $status
     if ($t -like "*completato*" -or $t -like "*completata*" -or $t -like "*con successo*" -or $t -like "*resettata con successo*" -or $t -like "*terminato*" -or $t -like "*fine operazione*" -or $t -like "*operazione completata*" -or ($t -like '*`[ok`]*' -and $t.Length -lt 150)) {
@@ -305,79 +326,190 @@ function Write-Log {
 # =============================================================================
 # OVERLAY ATTESA - v3.5.0 FIX FREEZE
 # =============================================================================
+# v4.0.13: l'avviso di attesa vive in un thread grafico TUTTO SUO (runspace STA con il proprio ciclo di messaggi):
+# la rotellina che gira e i secondi trascorsi continuano ad animarsi anche quando lo script e' occupato in un comando lungo.
+# $global:waitForm resta il "segnale" di avviso aperto (ora e' la tabella di stato condivisa, non piu' un Form).
 $global:waitForm = $null
+$global:waitPs = $null
+$global:waitRunspace = $null
+$global:waitAsync = $null
+$global:WaitOverlayScript = @'
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+try {
+    $form = New-Object System.Windows.Forms.Form
+    $form.Text = [string]$WaitState['Msg']
+    $form.ClientSize = New-Object System.Drawing.Size(460, 190)
+    $form.StartPosition = 'CenterScreen'
+    $form.FormBorderStyle = 'FixedDialog'
+    $form.BackColor = [System.Drawing.ColorTranslator]::FromHtml('#1E293B')
+    $form.TopMost = $true
+    $form.ShowInTaskbar = $false
+    $form.MaximizeBox = $false
+    $form.MinimizeBox = $false
+    $form.Add_HandleCreated({
+        param($sender, $e)
+        try {
+            if ('Bino.DwmApi' -as [type]) {
+                $v = 1
+                $r = [Bino.DwmApi]::DwmSetWindowAttribute($sender.Handle, 20, [ref]$v, 4)
+                if ($r -ne 0) { [void][Bino.DwmApi]::DwmSetWindowAttribute($sender.Handle, 19, [ref]$v, 4) }
+            }
+        } catch { $null = $_ }
+    })
+
+    $global:BinoAng = 0
+    $pic = New-Object System.Windows.Forms.PictureBox
+    $pic.Location = New-Object System.Drawing.Point(22, 18)
+    $pic.Size = New-Object System.Drawing.Size(56, 56)
+    $pic.BackColor = $form.BackColor
+    $pic.Add_Paint({
+        param($sender, $e)
+        $g = $e.Graphics
+        $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+        $rc = New-Object System.Drawing.Rectangle(6, 6, 44, 44)
+        $p1 = New-Object System.Drawing.Pen([System.Drawing.ColorTranslator]::FromHtml('#334155'), 5)
+        $g.DrawEllipse($p1, $rc)
+        $p2 = New-Object System.Drawing.Pen([System.Drawing.ColorTranslator]::FromHtml('#38BDF8'), 5)
+        $p2.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
+        $p2.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
+        $g.DrawArc($p2, $rc, [single]$global:BinoAng, [single]110)
+        $p1.Dispose(); $p2.Dispose()
+    })
+    $form.Controls.Add($pic)
+
+    $lblMsg = New-Object System.Windows.Forms.Label
+    $lblMsg.Text = [string]$WaitState['Msg']
+    $lblMsg.Font = New-Object System.Drawing.Font('Segoe UI', 11, [System.Drawing.FontStyle]::Bold)
+    $lblMsg.ForeColor = [System.Drawing.Color]::White
+    $lblMsg.AutoSize = $false
+    $lblMsg.AutoEllipsis = $true
+    $lblMsg.TextAlign = 'MiddleLeft'
+    $lblMsg.Location = New-Object System.Drawing.Point(92, 14)
+    $lblMsg.Size = New-Object System.Drawing.Size(352, 64)
+    $form.Controls.Add($lblMsg)
+
+    $lblSub = New-Object System.Windows.Forms.Label
+    $lblSub.Text = [string]$WaitState['Sub']
+    $lblSub.Font = New-Object System.Drawing.Font('Segoe UI', 9)
+    $lblSub.ForeColor = [System.Drawing.ColorTranslator]::FromHtml('#CBD5E1')
+    $lblSub.AutoSize = $false
+    $lblSub.TextAlign = 'MiddleCenter'
+    $lblSub.Location = New-Object System.Drawing.Point(15, 86)
+    $lblSub.Size = New-Object System.Drawing.Size(430, 40)
+    $form.Controls.Add($lblSub)
+
+    $lblTime = New-Object System.Windows.Forms.Label
+    $lblTime.Text = 'Tempo trascorso: 0 s'
+    $lblTime.Font = New-Object System.Drawing.Font('Segoe UI', 10, [System.Drawing.FontStyle]::Bold)
+    $lblTime.ForeColor = [System.Drawing.ColorTranslator]::FromHtml('#38BDF8')
+    $lblTime.AutoSize = $false
+    $lblTime.TextAlign = 'MiddleCenter'
+    $lblTime.Location = New-Object System.Drawing.Point(15, 128)
+    $lblTime.Size = New-Object System.Drawing.Size(430, 22)
+    $form.Controls.Add($lblTime)
+
+    $pb = New-Object System.Windows.Forms.ProgressBar
+    $pb.Style = 'Marquee'
+    $pb.MarqueeAnimationSpeed = 25
+    $pb.Location = New-Object System.Drawing.Point(20, 160)
+    $pb.Size = New-Object System.Drawing.Size(420, 16)
+    $form.Controls.Add($pb)
+
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    $tm = New-Object System.Windows.Forms.Timer
+    $tm.Interval = 40
+    $tm.Add_Tick({
+        try {
+            $global:BinoAng = ($global:BinoAng + 14) % 360
+            $pic.Invalidate()
+            $lblTime.Text = 'Tempo trascorso: ' + [int]$sw.Elapsed.TotalSeconds + ' s'
+            $m = [string]$WaitState['Msg']
+            if ($lblMsg.Text -ne $m) { $lblMsg.Text = $m; $form.Text = $m }
+            $sb = [string]$WaitState['Sub']
+            if ($lblSub.Text -ne $sb) { $lblSub.Text = $sb }
+            if ($WaitState['Close']) { $tm.Stop(); $form.Close() }
+        } catch { $null = $_ }
+    })
+    $form.Add_Shown({ $tm.Start() })
+    $form.Add_FormClosed({ $WaitState['Closed'] = $true })
+    [System.Windows.Forms.Application]::Run($form)
+} catch {
+    $WaitState['Err'] = [string]$_
+} finally {
+    $WaitState['Closed'] = $true
+}
+'@
+
+function Set-WaitOverlayText {
+    param([string]$Msg, [string]$Sub)
+    if ($null -eq $global:waitForm) { return }
+    if ($PSBoundParameters.ContainsKey('Msg')) { $global:waitForm['Msg'] = $Msg }
+    if ($PSBoundParameters.ContainsKey('Sub')) { $global:waitForm['Sub'] = $Sub }
+}
+# Se l'utente ha chiuso l'avviso con la X, riallinea la finestra principale (cursore, schede riabilitate)
+function Sync-WaitOverlay {
+    try { if ($null -ne $global:waitForm -and $global:waitForm['Closed']) { Hide-WaitOverlay } } catch { $null = $_ }
+}
 function Show-WaitOverlay {
     param([string]$msg = "Operazione in corso, attendere prego...")
     try {
-        if ($global:waitForm -ne $null) { 
-            # Aggiorna solo il messaggio se già aperta
-            try { $global:waitForm.Controls[0].Text = $msg } catch { Write-StartLog "Errore ignorato: $_" }
+        Sync-WaitOverlay
+        if ($global:waitForm -ne $null) {
+            # Avviso gia' aperto: aggiorno solo il messaggio
+            Set-WaitOverlayText -Msg $msg
             $lblStatus.Text = " ⏳ Attendere: $msg"
             [System.Windows.Forms.Application]::DoEvents()
-            return 
+            return
         }
         $lblStatus.Text = " ⏳ Attendere: $msg"
         $form.Cursor = [System.Windows.Forms.Cursors]::WaitCursor
-        $global:waitForm = New-Object System.Windows.Forms.Form
-        Enable-DarkTitleBar $global:waitForm
-        $global:waitForm.Text = $msg
-        $global:waitForm.ClientSize = New-Object System.Drawing.Size(460, 170)
-        $global:waitForm.StartPosition = "CenterScreen"
-        $global:waitForm.FormBorderStyle = "FixedDialog"
-        $global:waitForm.BackColor = [System.Drawing.ColorTranslator]::FromHtml("#1E293B")
-        $global:waitForm.TopMost = $true
-        $global:waitForm.ShowInTaskbar = $false
-        $global:waitForm.ControlBox = $true
-        $global:waitForm.MaximizeBox = $false
-        $global:waitForm.MinimizeBox = $false
-
-        # Layout con posizioni fisse (niente Dock): il messaggio resta sempre Controls[0], il testo di aiuto è sempre leggibile
-        $lblWait = New-Object System.Windows.Forms.Label
-        $lblWait.Text = $msg
-        $lblWait.Font = New-Object System.Drawing.Font("Segoe UI", 11, [System.Drawing.FontStyle]::Bold)
-        $lblWait.ForeColor = [System.Drawing.Color]::White
-        $lblWait.AutoSize = $false
-        $lblWait.TextAlign = "MiddleCenter"
-        $lblWait.Location = New-Object System.Drawing.Point(15, 15)
-        $lblWait.Size = New-Object System.Drawing.Size(430, 50)
-        $global:waitForm.Controls.Add($lblWait)
-
-        $lblSub = New-Object System.Windows.Forms.Label
-        $lblSub.Text = "L'operazione può richiedere alcuni minuti: non chiudere lo strumento." + "`r`n" + "Puoi chiudere questo avviso con la X."
-        $lblSub.Font = New-Object System.Drawing.Font("Segoe UI", 9)
-        $lblSub.ForeColor = [System.Drawing.ColorTranslator]::FromHtml("#CBD5E1")
-        $lblSub.AutoSize = $false
-        $lblSub.TextAlign = "MiddleCenter"
-        $lblSub.Location = New-Object System.Drawing.Point(15, 72)
-        $lblSub.Size = New-Object System.Drawing.Size(430, 44)
-        $global:waitForm.Controls.Add($lblSub)
-
-        $pb = New-Object System.Windows.Forms.ProgressBar
-        $pb.Style = "Marquee"
-        $pb.MarqueeAnimationSpeed = 25
-        $pb.Location = New-Object System.Drawing.Point(20, 128)
-        $pb.Size = New-Object System.Drawing.Size(420, 22)
-        $global:waitForm.Controls.Add($pb)
-
-        $global:waitForm.Add_FormClosed({ 
-            $global:waitForm = $null
-            try { $form.Cursor = [System.Windows.Forms.Cursors]::Default; $pnlTabs.Enabled = $true } catch { Write-StartLog "Errore ignorato: $_" }
+        $state = [hashtable]::Synchronized(@{
+            Msg = $msg
+            Sub = ("L'operazione può richiedere alcuni minuti: non chiudere lo strumento." + "`r`n" + "Puoi chiudere questo avviso con la X.")
+            Close = $false
+            Closed = $false
+            Err = ""
         })
-
-        $global:waitForm.Show()
-        $global:waitForm.Refresh()
-        [System.Windows.Forms.Application]::DoEvents()
+        $rs = [System.Management.Automation.Runspaces.RunspaceFactory]::CreateRunspace()
+        $rs.ApartmentState = [System.Threading.ApartmentState]::STA
+        $rs.ThreadOptions = [System.Management.Automation.Runspaces.PSThreadOptions]::ReuseThread
+        $rs.Open()
+        $rs.SessionStateProxy.SetVariable('WaitState', $state)
+        $ps = [System.Management.Automation.PowerShell]::Create()
+        $ps.Runspace = $rs
+        [void]$ps.AddScript($global:WaitOverlayScript)
+        $global:waitRunspace = $rs
+        $global:waitPs = $ps
+        $global:waitAsync = $ps.BeginInvoke()
+        $global:waitForm = $state
         $pnlTabs.Enabled = $false
-    } catch { Write-StartLog "Errore ignorato: $_" }
+        [System.Windows.Forms.Application]::DoEvents()
+    } catch { Write-StartLog "Avviso di attesa non creato: $_" }
 }
 function Hide-WaitOverlay {
     try {
         if ($global:waitForm -ne $null) {
-            $global:waitForm.Close()
-            $global:waitForm.Dispose()
+            $st = $global:waitForm
+            $st['Close'] = $true
+            $sw = [System.Diagnostics.Stopwatch]::StartNew()
+            while (-not $st['Closed'] -and $sw.ElapsedMilliseconds -lt 800) {
+                [System.Windows.Forms.Application]::DoEvents()
+                Start-Sleep -Milliseconds 20
+            }
+            if ($st['Err']) { Write-StartLog "Avviso di attesa: $($st['Err'])" }
         }
     } catch { Write-StartLog "Errore ignorato: $_" }
     finally {
+        try {
+            if ($null -ne $global:waitPs) {
+                if ($global:waitAsync.IsCompleted) {
+                    try { [void]$global:waitPs.EndInvoke($global:waitAsync) } catch { $null = $_ }
+                    $global:waitPs.Dispose()
+                } else { [void]$global:waitPs.BeginStop($null, $null) }
+            }
+            if ($null -ne $global:waitRunspace) { [void]$global:waitRunspace.CloseAsync() }
+        } catch { Write-StartLog "Errore ignorato: $_" }
+        $global:waitPs = $null; $global:waitRunspace = $null; $global:waitAsync = $null
         $global:waitForm = $null
         try { $form.Cursor = [System.Windows.Forms.Cursors]::Default; $pnlTabs.Enabled = $true } catch { Write-StartLog "Errore ignorato: $_" }
         try { $lblStatus.Text = " Pronto (Eseguito come Amministratore). Passa il mouse sopra un comando per visualizzarne la descrizione." } catch { Write-StartLog "Errore ignorato: $_" }
@@ -426,9 +558,7 @@ function Invoke-BinoBackground {
             Start-Sleep -Milliseconds 80
             $sec = [int]$sw.Elapsed.TotalSeconds
             try { $lblStatus.Text = " Attendere: $Message ($sec s)" } catch { $null = $_ }
-            if ($null -ne $global:waitForm) {
-                try { $global:waitForm.Controls[1].Text = "Tempo trascorso: $sec s" + "`r`n" + "Non chiudere lo strumento: puo' richiedere alcuni minuti." } catch { $null = $_ }
-            }
+            Sync-WaitOverlay
         }
         try { $res.Output = @($ps.EndInvoke($async)) }
         catch {
@@ -443,6 +573,52 @@ function Invoke-BinoBackground {
         if ($owned) { Hide-WaitOverlay }
     }
     return $res
+}
+
+# Rotellina animata per i popup di attesa con finestra propria (Stress Test RAM, DISM ScanHealth).
+# Gira sul thread della finestra con un Timer: si anima finche' la finestra elabora i messaggi (come fanno quei popup).
+function New-BinoSpinner {
+    param($Parent, [int]$X = 20, [int]$Y = 12, [int]$Size = 50, [string]$BackHex = "#0F172A")
+    $pic = New-Object System.Windows.Forms.PictureBox
+    $pic.Location = New-Object System.Drawing.Point($X, $Y)
+    $pic.Size = New-Object System.Drawing.Size($Size, $Size)
+    $pic.BackColor = [System.Drawing.ColorTranslator]::FromHtml($BackHex)
+    $tm = New-Object System.Windows.Forms.Timer
+    $tm.Interval = 40
+    $pic.Tag = @{ Ang = 0; Timer = $tm }
+    $tm.Tag = $pic
+    $pic.Add_Paint({
+        param($sender, $e)
+        try {
+            $g = $e.Graphics
+            $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+            $d = [Math]::Min($sender.Width, $sender.Height) - 12
+            $rc = New-Object System.Drawing.Rectangle(6, 6, $d, $d)
+            $p1 = New-Object System.Drawing.Pen([System.Drawing.ColorTranslator]::FromHtml("#334155"), 5)
+            $g.DrawEllipse($p1, $rc)
+            $p2 = New-Object System.Drawing.Pen([System.Drawing.ColorTranslator]::FromHtml("#38BDF8"), 5)
+            $p2.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
+            $p2.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
+            $g.DrawArc($p2, $rc, [single]$sender.Tag.Ang, [single]110)
+            $p1.Dispose(); $p2.Dispose()
+        } catch { $null = $_ }
+    })
+    $tm.Add_Tick({
+        param($sender, $e)
+        try {
+            $p = $sender.Tag
+            if ($null -eq $p -or $p.IsDisposed) { $sender.Stop(); return }
+            $p.Tag.Ang = ($p.Tag.Ang + 14) % 360
+            $p.Invalidate()
+        } catch { $null = $_ }
+    })
+    $pic.Add_Disposed({
+        param($sender, $e)
+        try { $sender.Tag.Timer.Stop(); $sender.Tag.Timer.Dispose() } catch { $null = $_ }
+    })
+    $Parent.Controls.Add($pic)
+    $tm.Start()
+    return $pic
 }
 
 function Invoke-WithWait { param([string]$operationName, [scriptblock]$action); Show-WaitOverlay -msg $operationName; try { & $action } finally { Hide-WaitOverlay } }
@@ -623,6 +799,7 @@ $global:BinoClickHandler = {
         return
     }
     $global:BinoBusy = $true
+    Confirm-OutputDir
     try { & $act $s $e }
     catch { Write-Log ("[ERRORE] Comando interrotto: " + $_) "Errore" }
     finally {
@@ -912,15 +1089,7 @@ function Clear-WindowsEventLogsDomainSafe {
             # Finezza v3.6.6: progress bar reale + overlay aggiornato
             $progressMsg = "Pulizia $idx/$total - $log"
             try {
-                if ($global:waitForm -ne $null) {
-                    try {
-                        $global:waitForm.Text = $progressMsg
-                        $global:waitForm.Controls[0].Text = $progressMsg
-                        if ($global:waitForm.Controls.Count -gt 1) {
-                            # Cerca progress bar e aggiorna se determinata
-                        }
-                    } catch { Write-StartLog "Errore ignorato: $_" }
-                }
+                if ($global:waitForm -ne $null) { Set-WaitOverlayText -Msg $progressMsg }
                 $lblStatus.Text = " ⏳ $progressMsg"
                 [System.Windows.Forms.Application]::DoEvents()
             } catch { Write-StartLog "Errore ignorato: $_" }
@@ -1428,7 +1597,7 @@ $diagBtns = @(
             $lbl.Text = "Avvio..."
             $lbl.Font = New-Object System.Drawing.Font("Segoe UI", 10)
             $lbl.ForeColor = [System.Drawing.ColorTranslator]::FromHtml("#F8FAFC")
-            $lbl.Location = New-Object System.Drawing.Point(15, 15); $lbl.Size = New-Object System.Drawing.Size(430, 60)
+            $lbl.Location = New-Object System.Drawing.Point(80, 15); $lbl.Size = New-Object System.Drawing.Size(365, 60)
             $btnStop = New-Object System.Windows.Forms.Button
             $btnStop.Text = "ANNULLA TEST"
             $btnStop.Location = New-Object System.Drawing.Point(150, 100); $btnStop.Size = New-Object System.Drawing.Size(160, 40)
@@ -1437,6 +1606,7 @@ $diagBtns = @(
             $btnStop.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
             $btnStop.Add_Click({ $global:BinoStressCancel = $true })
             $prog.Controls.AddRange(@($lbl, $btnStop))
+            [void](New-BinoSpinner -Parent $prog -X 18 -Y 18 -Size 50 -BackHex "#0F172A")
             $prog.Show() | Out-Null
             $sw = [System.Diagnostics.Stopwatch]::StartNew()
             $durata = [TimeSpan]::FromMinutes(5)
@@ -1930,7 +2100,7 @@ $dismBtns = @(
         try {
             Write-Log "[INFO] Avvio ScanHealth..." "Avviato"
             $waitForm=New-Object System.Windows.Forms.Form; Enable-DarkTitleBar $waitForm; $waitForm.Text="DISM ScanHealth - X per annullare"; $waitForm.Size=New-Object System.Drawing.Size(520,205); $waitForm.StartPosition="CenterParent"; $waitForm.FormBorderStyle="FixedDialog"; $waitForm.MaximizeBox=$false; $waitForm.MinimizeBox=$false; $waitForm.BackColor=[System.Drawing.ColorTranslator]::FromHtml("#0F172A")
-            $lblWait=New-Object System.Windows.Forms.Label; $lblWait.Text="Verifica corruzione... 5-10 min. X=Annulla."; $lblWait.Font=New-Object System.Drawing.Font("Segoe UI",9,[System.Drawing.FontStyle]::Bold); $lblWait.ForeColor=[System.Drawing.Color]::White; $lblWait.Location=New-Object System.Drawing.Point(20,10); $lblWait.Size=New-Object System.Drawing.Size(480,60); $waitForm.Controls.Add($lblWait)
+            $lblWait=New-Object System.Windows.Forms.Label; $lblWait.Text="Verifica corruzione... 5-10 min. X=Annulla."; $lblWait.Font=New-Object System.Drawing.Font("Segoe UI",9,[System.Drawing.FontStyle]::Bold); $lblWait.ForeColor=[System.Drawing.Color]::White; $lblWait.Location=New-Object System.Drawing.Point(80,10); $lblWait.Size=New-Object System.Drawing.Size(420,60); $waitForm.Controls.Add($lblWait); [void](New-BinoSpinner -Parent $waitForm -X 20 -Y 12 -Size 50 -BackHex "#0F172A")
             $pb=New-Object System.Windows.Forms.ProgressBar; $pb.Style="Marquee"; $pb.MarqueeAnimationSpeed=30; $pb.Location=New-Object System.Drawing.Point(20,80); $pb.Size=New-Object System.Drawing.Size(470,20); $waitForm.Controls.Add($pb)
             $btnCancel=New-Object System.Windows.Forms.Button; $btnCancel.Text="Annulla"; $btnCancel.Location=New-Object System.Drawing.Point(200,110); $btnCancel.Size=New-Object System.Drawing.Size(120,30); $btnCancel.FlatStyle="Flat"; $btnCancel.BackColor=[System.Drawing.ColorTranslator]::FromHtml("#334155"); $btnCancel.ForeColor=[System.Drawing.Color]::White; $btnCancel.Add_Click({$waitForm.Close()}); $waitForm.Controls.Add($btnCancel)
             $waitForm.Add_FormClosing({$script:scanCancelled=$true; if($script:scanTimer -ne $null){try{$script:scanTimer.Stop();$script:scanTimer.Dispose()}catch { Write-StartLog "Errore ignorato: $_" };$script:scanTimer=$null} if($script:scanJob -ne $null){try{if($script:scanJob.State -eq "Running"){Stop-Job -Job $script:scanJob -ErrorAction SilentlyContinue};Remove-Job -Job $script:scanJob -Force -ErrorAction SilentlyContinue}catch { Write-StartLog "Errore ignorato: $_" };$script:scanJob=$null}})
@@ -6500,7 +6670,12 @@ $irBtns = @(
             foreach ($e in $rcm) {
                 $p = $e.Properties
                 if ($p.Count -lt 3) { continue }
-                [void]$rows.Add([PSCustomObject]@{ Data = $e.TimeCreated; Utente = ("{0}\{1}" -f $p[1].Value, $p[0].Value); Ip = [string]$p[2].Value })
+                $uName = ([string]$p[0].Value).Trim(); $uDom = ([string]$p[1].Value).Trim()
+                $uFull = $uName
+                if ($uDom -and $uName) { $uFull = ("{0}\{1}" -f $uDom, $uName) }
+                elseif ($uDom) { $uFull = $uDom }
+                if (-not $uFull) { $uFull = "(utente non indicato nel registro)" }
+                [void]$rows.Add([PSCustomObject]@{ Data = $e.TimeCreated; Utente = $uFull; Ip = [string]$p[2].Value })
             }
             if ($rows.Count -eq 0) {
                 foreach ($e in @(Get-IREvents "Microsoft-Windows-TerminalServices-LocalSessionManager/Operational" @(21, 25) $start 5000)) {
