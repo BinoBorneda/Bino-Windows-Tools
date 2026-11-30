@@ -1,8 +1,8 @@
-# ==============================================================================
+﻿# ==============================================================================
 # AUTO-ELEVAZIONE PRIVILEGI AMMINISTRATORE E NASCONDIMENTO CONSOLE - CON LOG DEBUG
 # ==============================================================================
 $global:DebugStartup = $false  # Metti a $true se vuoi VEDERE gli errori rossi all'avvio
-$scriptVersion = "v4.0.4"  # v4.0.4: File Modificati di Recente: esclusi i file propri dello strumento (exe in esecuzione, BINO_Tool*.exe, BinoScriptCert.cer, Installa-Certificato.bat) e la cartella Report, con riga Info che dice quanti ne sono stati esclusi: niente piu auto-segnalazione; v4.0.3: report/CSV in sottocartella Report; popup IR con voci a capo e colori; v4.0.2: barra Guida 1245 px; v4.0.1: barra Guida auto-adattiva; v4.0.0: popup riepilogo IR; v3.9.32: Inventario PC Completo (Ticket) spostato da Utility di Sistema a Diagnostica Hardware e rinominato Inventario PC Rapido (Ticket); Diagnostica Hardware: comandi di test e report in azzurro (verdi i controlli rapidi, rossi i critici), hover azzurro più scuro; tutti i tab (tranne Diagnostica Hardware) con comandi disposti per colore: verdi e azzurri a sinistra, bianchi e arancio al centro, rossi a destra; Manutenzione OS: Aggiorna Tutte le App e Pulizia File Temporanei in azzurro, Storico Aggiornamenti WU in verde; finestra di benvenuto con legenda dei pulsanti azzurri (finestra piu alta di 60 px, sempre fissa); finestra Informazioni a dimensione fissa (non ridimensionabile); DISM & Avvio: pulsanti 325x58 con passo 340, come negli altri tab; nuovo tab Incident Response (diagnostica intrusione server, 23 comandi), tab Dischi e Office 365 con titolo piu corto; schede allargate per riempire tutta la barra; v3.9.31: nuovo comando Inventario PC Dettagliato in Diagnostica Hardware (sistema, BIOS, CPU, RAM per modulo, dischi, volumi, schede video, monitor, rete, sicurezza, aggiornamenti, software) con report HTML e CSV; v3.9.30: da .exe (PS2EXE) cartella output, logo, sfondo e file info sempre nella cartella dell'exe (prima finivano in %TEMP%); v3.9.29: output nella cartella dell'exe se compilato con PS2EXE; Salva Log in TXT con gestione errori; v3.9.28: Controllo Porte a Rischio con raggiungibilità reale (porte in ascolto incrociate con le regole firewall per profilo attivo, livelli adeguati, CSV Porte_Raggiungibili); v3.9.27e: intestazione, campo Cerca/Preferiti davanti al titolo e titolo alzato di 4 px (niente sovrapposizione); v3.9.27d: fix Preferiti/Recenti e Ctrl+Invio su comandi di altre schede (PerformClick richiede scheda visibile); v3.9.27c: fix 1 parentesi di troppo riga 1153 (Esito Ultimo Test RAM); v3.9.27b:  # v3.9.27b: fix sintassi stress (New-Object -ArgumentList, formato tempo senza D2); v3.9.27:  # v3.9.27: + 10:13 21/11/2026 5 min in loop con finestra progresso/annulla (difetti a caldo); v3.9.26:  # v3.9.26: 3 nuovi test RAM in Diagnostica (rapido senza riavvio, mdsched con riavvio, esito ultimo test + WHEA); v3.9.25:  # v3.9.25: fix falso positivo AV - ricerca senza Reflection (PerformClick al posto di GetMethod+Invoke su OnClick privato), keyword di rilevamento spezzate a riga 3032; v3.9.24:  # v3.9.24: pulsanti a 5 colonne un po' più larghi (261 px) per riempire tutta la larghezza dell'area comandi; v3.9.23: le schede con più di 6 righe di comandi (AD-TOOLs) passano da sole a 5 colonne più strette con altezza normale; le altre schede tornano alle misure originali; v3.9.22: pulsanti più stretti e 5 colonne per riga (AD-TOOLs sta nell'area comandi senza ridurre l'altezza); v3.9.21: griglia pulsanti adattiva (altezza ridotta in automatico quando una scheda ha molti comandi, larghezza ridotta per togliere la barra orizzontale); v3.9.20: ricerca comandi (Ctrl+F) e menu Preferiti/Recenti nell'intestazione, clic destro su un comando per aggiungerlo ai preferiti; v3.9.19: nuovi controlli di sicurezza, Sicurezza (audit client, amministratori locali, autorun e persistenza, condivisioni SMB, accessi falliti) e AD-TOOLs (delega Kerberos, computer obsoleti/inattivi/LAPS, policy password, adminCount orfani); v3.9.18: Network con Controllo Porte a Rischio (porte note, SMBv1, NLA, firewall) e Confronto Porte con baseline; v3.9.17: Network con 5 nuovi comandi sulle porte (porte in ascolto TCP/UDP con processo, connessioni attive, chi usa una porta, scansione porte host remoto, regole firewall in ingresso), tutti con CSV nella cartella dello script; v3.9.16: popup di attesa rivisto (layout senza Dock, testo di aiuto chiaro e leggibile, finestra più alta); v3.9.15: Elimina Reti Wi-Fi Note con controllo preventivo (nessun falso successo su PC senza Wi-Fi, conferma con elenco reti, esito per profilo); v3.9.14: SpeedTest download con User-Agent da browser e server di riserva (Hetzner, OVH, Tele2) dopo errore 403 di Cloudflare; v3.9.13: SpeedTest Latenza + Download rifatto (latenza min/media/max/jitter con ripiego TCP, download reale in Mbit/s); v3.9.12: popup DISM ScanHealth più alto (pulsante Annulla non tagliato e leggibile); v3.9.11: colore dei comandi al passaggio del mouse blu (rosso/arancio schiariti); v3.9.10: Health Batteria con controllo preventivo (PC fisso = messaggio chiaro, niente errore), report HTML aperto solo se creato; v3.9.9: avviso AD-TOOLs graduato (PC in dominio senza RSAT = avviso leggero una volta per sessione; fuori dominio = avviso completo); v3.9.8: Canale Sicuro e Test Porte DC spostati da Rete ad AD-TOOLs (avviso e popup aggiornati); v3.9.7: esito chiaro per Esporta Password WiFi (popup con percorso, nessun falso successo senza WLAN); v3.9.6: log a colori (RichTextBox), commenti delle schede riscritti, numeri del popup NOTE dinamici; v3.9.5: schede con più margine interno e stacco tra una scheda e l'altra; v3.9.4: finestra più larga (1415 px) con griglia pulsanti e comandi in alto a destra riallineati; v3.9.3: testo dei tab senza puntini (niente padding/ellissi); v3.9.2: fix compilazione tab scuri (ControlStyles); v3.9.1: tema scuro (barra del titolo e tab) + accenti corretti nei testi; v3.9.0: popup informativo AD-TOOLs + file impostazioni; v3.8.0: nuovi comandi AD/rete e Show-ConfirmBox; v3.7.1: file di output nella cartella dello script; v3.7.0: fix pattern -like, CIM al posto di WMI, elevazione robusta, helper pulsanti
+$scriptVersion = "v4.0.10"  # storico modifiche in CHANGELOG.md
 $global:StartLogFile = Join-Path $env:TEMP "Bino_Startup_Log.txt"
 
 # Funzione di log avvio (prima che parta la GUI)
@@ -19,8 +19,12 @@ function Show-UltimoKB {
     Show-CommandSummary "Ultimo KB Installato" @("Get-HotFix", "Build OS")
     try {
         Write-Log "--- Ultimi 15 HotFix ---"
-        $hotfixes = Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 15
-        foreach ($hf in $hotfixes) { Write-Log ($hf.HotFixID + " | " + $hf.InstalledOn + " | " + $hf.Description) }
+        $bg = Invoke-BinoBackground -Message "Lettura aggiornamenti installati (HotFix)..." -ScriptBlock {
+            $hotfixes = Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 15
+            foreach ($hf in $hotfixes) { [string]($hf.HotFixID + " | " + $hf.InstalledOn + " | " + $hf.Description) }
+        }
+        if ($bg.Errors.Count -gt 0) { throw $bg.Errors[0] }
+        foreach ($line in $bg.Output) { Write-Log ([string]$line) }
         $os = Get-CimInstance Win32_OperatingSystem
         $ubr = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion" -ErrorAction SilentlyContinue).UBR
         Write-Log ("Build: " + $os.BuildNumber + "." + $ubr)
@@ -29,28 +33,37 @@ function Show-UltimoKB {
 function Show-StoricoWU {
     Show-CommandSummary "Storico WU" @("QueryHistory")
     try {
-        $Session = New-Object -ComObject Microsoft.Update.Session
-        $Searcher = $Session.CreateUpdateSearcher()
-        $cnt = $Searcher.GetTotalHistoryCount()
-        $limit = 50
-        if ($cnt -lt $limit) { $limit = $cnt }
-        $hist = $Searcher.QueryHistory(0, $limit) | Sort-Object Date -Descending | Select-Object -First 25
-        foreach ($h in $hist) {
-            $res = "?"
-            switch ($h.ResultCode) { 2 { $res = "OK" } 3 { $res = "OK-err" } 4 { $res = "FALLITO" } 5 { $res = "Annullato" } }
-            Write-Log ($h.Date.ToString("yyyy-MM-dd") + " | " + $res + " | " + $h.Title)
+        $bg = Invoke-BinoBackground -Message "Lettura storico aggiornamenti Windows..." -ScriptBlock {
+            $Session = New-Object -ComObject Microsoft.Update.Session
+            $Searcher = $Session.CreateUpdateSearcher()
+            $cnt = $Searcher.GetTotalHistoryCount()
+            $limit = 50
+            if ($cnt -lt $limit) { $limit = $cnt }
+            $hist = $Searcher.QueryHistory(0, $limit) | Sort-Object Date -Descending | Select-Object -First 25
+            foreach ($h in $hist) {
+                $res = "?"
+                switch ($h.ResultCode) { 2 { $res = "OK" } 3 { $res = "OK-err" } 4 { $res = "FALLITO" } 5 { $res = "Annullato" } }
+                [string]($h.Date.ToString("yyyy-MM-dd") + " | " + $res + " | " + $h.Title)
+            }
         }
+        if ($bg.Errors.Count -gt 0) { throw $bg.Errors[0] }
+        foreach ($line in $bg.Output) { Write-Log ([string]$line) }
     } catch { Write-Log ("[ERRORE] " + $_.ToString()) "Errore" }
 }
 function Show-VerificaOnlineKB {
     Show-CommandSummary "Verifica Online KB" @("Search IsInstalled=0 Online")
     try {
-        $Session = New-Object -ComObject Microsoft.Update.Session
-        $Searcher = $Session.CreateUpdateSearcher()
-        $Searcher.Online = $true
-        $r = $Searcher.Search("IsInstalled=0 and IsHidden=0")
-        if ($r.Updates.Count -eq 0) { Write-Log "[OK] SEI AGGIORNATO - nessun KB in sospeso!" "Aggiornato" }
-        else { Write-Log ("[INFO] " + $r.Updates.Count + " aggiornamenti disponibili:"); foreach ($u in $r.Updates) { Write-Log (" - " + $u.Title) } }
+        $bg = Invoke-BinoBackground -Message "Ricerca aggiornamenti Windows online in corso..." -ScriptBlock {
+            $Session = New-Object -ComObject Microsoft.Update.Session
+            $Searcher = $Session.CreateUpdateSearcher()
+            $Searcher.Online = $true
+            $r = $Searcher.Search("IsInstalled=0 and IsHidden=0")
+            foreach ($u in $r.Updates) { [string]$u.Title }
+        }
+        if ($bg.Errors.Count -gt 0) { throw $bg.Errors[0] }
+        $titles = @($bg.Output)
+        if ($titles.Count -eq 0) { Write-Log "[OK] SEI AGGIORNATO - nessun KB in sospeso!" "Aggiornato" }
+        else { Write-Log ("[INFO] " + $titles.Count + " aggiornamenti disponibili:"); foreach ($t in $titles) { Write-Log (" - " + $t) } }
     } catch { Write-Log ("[ERRORE] " + $_.ToString()) "Errore" }
 }
 function Install-ForzaWU {
@@ -59,27 +72,33 @@ function Install-ForzaWU {
     if ($choice -ne [System.Windows.Forms.DialogResult]::Yes) { return }
     Show-CommandSummary "Installa WU" @("Download + Install via COM")
     try {
-        $Session = New-Object -ComObject Microsoft.Update.Session
-        $Searcher = $Session.CreateUpdateSearcher()
-        $Searcher.Online = $true
-        $sr = $Searcher.Search("IsInstalled=0 and IsHidden=0")
-        if ($sr.Updates.Count -eq 0) { Write-Log "[OK] Nessun aggiornamento."; return }
-        Write-Log ("Trovati " + $sr.Updates.Count + " - download...")
-        $coll = New-Object -ComObject Microsoft.Update.UpdateColl
-        foreach ($u in $sr.Updates) { $coll.Add($u) | Out-Null }
-        $dl = $Session.CreateUpdateDownloader()
-        $dl.Updates = $coll
-        $dl.Download() | Out-Null
-        Write-Log "Download OK - installazione..."
-        $instColl = New-Object -ComObject Microsoft.Update.UpdateColl
-        foreach ($u in $sr.Updates) { if ($u.IsDownloaded) { $instColl.Add($u) | Out-Null } }
-        $installer = $Session.CreateUpdateInstaller()
-        $installer.Updates = $instColl
-        $ir = $installer.Install()
+        Write-Log "[INFO] Ricerca, download e installazione in corso: puo' richiedere molti minuti. La finestra resta attiva." "In esecuzione..."
+        $bg = Invoke-BinoBackground -Message "Ricerca, download e installazione aggiornamenti Windows..." -ScriptBlock {
+            $Session = New-Object -ComObject Microsoft.Update.Session
+            $Searcher = $Session.CreateUpdateSearcher()
+            $Searcher.Online = $true
+            $sr = $Searcher.Search("IsInstalled=0 and IsHidden=0")
+            if ($sr.Updates.Count -eq 0) { return [PSCustomObject]@{ Found = 0; ResultCode = -1; RebootRequired = $false } }
+            $coll = New-Object -ComObject Microsoft.Update.UpdateColl
+            foreach ($u in $sr.Updates) { $coll.Add($u) | Out-Null }
+            $dl = $Session.CreateUpdateDownloader()
+            $dl.Updates = $coll
+            $dl.Download() | Out-Null
+            $instColl = New-Object -ComObject Microsoft.Update.UpdateColl
+            foreach ($u in $sr.Updates) { if ($u.IsDownloaded) { $instColl.Add($u) | Out-Null } }
+            $installer = $Session.CreateUpdateInstaller()
+            $installer.Updates = $instColl
+            $ir = $installer.Install()
+            [PSCustomObject]@{ Found = [int]$sr.Updates.Count; ResultCode = [int]$ir.ResultCode; RebootRequired = [bool]$ir.RebootRequired }
+        }
+        if ($bg.Errors.Count -gt 0) { throw $bg.Errors[0] }
+        $ir = $bg.Output | Select-Object -Last 1
+        if (-not $ir -or $ir.Found -eq 0) { Write-Log "[OK] Nessun aggiornamento."; return }
+        Write-Log ("Trovati " + $ir.Found + " aggiornamenti: scaricati e installati.")
         Write-Log ("Risultato: " + $ir.ResultCode + " Reboot: " + $ir.RebootRequired)
         if ($ir.RebootRequired) {
             $q = [System.Windows.Forms.MessageBox]::Show("Riavvio richiesto. Riavviare ora?", "Riavvio", [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Warning)
-            if ($q -eq [System.Windows.Forms.DialogResult]::Yes) { Restart-Computer -Force }
+            if ($q -eq [System.Windows.Forms.DialogResult]::Yes) { Invoke-BinoRestart }
         }
     } catch {
         Write-Log ("[ERRORE] " + $_.ToString()) "Errore"
@@ -187,6 +206,8 @@ if (-not $global:DebugStartup) {
 
 # Cattura errori non gestiti all'avvio
 $ErrorActionPreference = "Continue"
+# TLS 1.2 una volta sola all'avvio (Windows PowerShell 5.1 non lo abilita di default per le richieste web)
+try { [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor [System.Net.SecurityProtocolType]::Tls12 } catch { Write-StartLog "TLS 1.2 non impostato: $_" }
 
 
 # ==============================================================================
@@ -239,16 +260,29 @@ function Write-LogCore {
         if ($null -ne $txtLog) {
             Add-LogColored "[$timeStamp] " "#64748B"
             Add-LogColored "$text`r`n" (Get-LogLevelColor $text)
-            $txtLog.SelectionStart = $txtLog.Text.Length
-            $txtLog.ScrollToCaret()
             if ($status -ne "") { $lblStatus.Text = " Status: $status" }
-            [System.Windows.Forms.Application]::DoEvents()
+            # v4.0.6: scroll + DoEvents al massimo ogni ~40 ms (o quando cambia lo stato): sugli output lunghi
+            # (inventario, porte, eventi) il log non rallenta piu' ad ogni riga. Lo scroll finale e' nel wrapper dei comandi.
+            if ($null -eq $global:LogPumpWatch) { $global:LogPumpWatch = [System.Diagnostics.Stopwatch]::StartNew() }
+            if ($status -ne "" -or $global:LogPumpWatch.ElapsedMilliseconds -ge 40) {
+                $txtLog.SelectionStart = $txtLog.TextLength
+                $txtLog.ScrollToCaret()
+                [System.Windows.Forms.Application]::DoEvents()
+                $global:LogPumpWatch.Restart()
+            }
         } else {
             Write-Host "[$timeStamp] $text"
         }
     } catch {
         Write-Host "[$timeStamp] $text"
     }
+}
+
+# Attesa che lascia ridisegnare la finestra (al posto di Start-Sleep, che la congela)
+function Wait-UiPump {
+    param([int]$Ms = 400)
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    while ($sw.ElapsedMilliseconds -lt $Ms) { [System.Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 15 }
 }
 
 function Write-Log {
@@ -262,7 +296,7 @@ function Write-Log {
     }
     Write-LogCore $text $status
     if ($t -like "*completato*" -or $t -like "*completata*" -or $t -like "*con successo*" -or $t -like "*resettata con successo*" -or $t -like "*terminato*" -or $t -like "*fine operazione*" -or $t -like "*operazione completata*" -or ($t -like '*`[ok`]*' -and $t.Length -lt 150)) {
-        Start-Sleep -Milliseconds 400
+        Wait-UiPump 400
         Hide-WaitOverlay
     }
 }
@@ -351,6 +385,65 @@ function Hide-WaitOverlay {
     }
 }
 
+
+# Riavvio con preavviso di 30 secondi (annullabile con "shutdown /a") invece di Restart-Computer -Force,
+# che chiude di colpo le applicazioni aperte, anche quelle di altri utenti collegati.
+function Invoke-BinoRestart {
+    try {
+        & shutdown.exe /r /t 30 /c "Riavvio richiesto dallo strumento di manutenzione: salvare il lavoro in corso." 2>&1 | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "shutdown.exe ha restituito il codice $LASTEXITCODE" }
+        Write-Log "[INFO] Riavvio programmato tra 30 secondi. Per annullarlo: shutdown /a" "Avviso"
+    } catch { Write-Log "[ERRORE] Impossibile pianificare il riavvio: $_" "Errore" }
+}
+# Riavvio di Esplora Risorse (prima scritto in tre punti diversi)
+function Restart-BinoExplorer {
+    try { & taskkill.exe /f /im explorer.exe 2>&1 | Out-Null } catch { Write-StartLog "Errore ignorato: $_" }
+    Start-Sleep -Seconds 1
+    Start-Process explorer.exe
+}
+
+# Esegue un comando lungo in un thread separato mentre la finestra resta viva: overlay con barra animata,
+# secondi trascorsi aggiornati ogni ~80 ms. Restituisce un oggetto con Output, Errors (testi) e Warnings.
+# Il codice nel ScriptBlock gira in un runspace a parte: niente GUI, niente Write-Log, niente variabili dello script;
+# i valori si passano con -ArgumentList e si leggono con $args[0], $args[1], ...
+function Invoke-BinoBackground {
+    param(
+        [Parameter(Mandatory)][scriptblock]$ScriptBlock,
+        [object[]]$ArgumentList = @(),
+        [string]$Message = "Operazione in corso..."
+    )
+    $res = [PSCustomObject]@{ Output = @(); Errors = @(); Warnings = @() }
+    $owned = ($null -eq $global:waitForm)
+    $ps = [System.Management.Automation.PowerShell]::Create()
+    try {
+        [void]$ps.AddScript($ScriptBlock.ToString())
+        foreach ($a in $ArgumentList) { [void]$ps.AddArgument($a) }
+        Show-WaitOverlay -msg $Message
+        $async = $ps.BeginInvoke()
+        $sw = [System.Diagnostics.Stopwatch]::StartNew()
+        while (-not $async.IsCompleted) {
+            [System.Windows.Forms.Application]::DoEvents()
+            Start-Sleep -Milliseconds 80
+            $sec = [int]$sw.Elapsed.TotalSeconds
+            try { $lblStatus.Text = " Attendere: $Message ($sec s)" } catch { $null = $_ }
+            if ($null -ne $global:waitForm) {
+                try { $global:waitForm.Controls[1].Text = "Tempo trascorso: $sec s" + "`r`n" + "Non chiudere lo strumento: puo' richiedere alcuni minuti." } catch { $null = $_ }
+            }
+        }
+        try { $res.Output = @($ps.EndInvoke($async)) }
+        catch {
+            $m = $_.Exception.Message
+            if ($_.Exception.InnerException) { $m = $_.Exception.InnerException.Message }
+            $res.Errors += $m
+        }
+        foreach ($er in $ps.Streams.Error) { $res.Errors += [string]$er }
+        foreach ($w in $ps.Streams.Warning) { $res.Warnings += [string]$w }
+    } finally {
+        $ps.Dispose()
+        if ($owned) { Hide-WaitOverlay }
+    }
+    return $res
+}
 
 function Invoke-WithWait { param([string]$operationName, [scriptblock]$action); Show-WaitOverlay -msg $operationName; try { & $action } finally { Hide-WaitOverlay } }
 
@@ -517,6 +610,39 @@ function Get-ColorGridPositions {
     return @{ Col = $posCol; Row = $posRow }
 }
 
+# Wrapper comune dei comandi: un solo comando alla volta, errori non gestiti scritti nel log,
+# overlay di attesa sempre chiuso alla fine, scroll finale del log.
+$global:BinoActions = @{}
+$global:BinoBusy = $false
+$global:BinoClickHandler = {
+    param($s, $e)
+    $act = $global:BinoActions[$s.GetHashCode()]
+    if ($null -eq $act) { return }
+    if ($global:BinoBusy) {
+        try { $lblStatus.Text = " Un altro comando e' ancora in esecuzione: attendere il termine." } catch { $null = $_ }
+        return
+    }
+    $global:BinoBusy = $true
+    try { & $act $s $e }
+    catch { Write-Log ("[ERRORE] Comando interrotto: " + $_) "Errore" }
+    finally {
+        $global:BinoBusy = $false
+        if ($null -ne $global:waitForm) { Hide-WaitOverlay }
+        try { $txtLog.SelectionStart = $txtLog.TextLength; $txtLog.ScrollToCaret() } catch { $null = $_ }
+    }
+}
+function Add-BinoClick {
+    param($Btn, [scriptblock]$Action)
+    $k = $Btn.GetHashCode()
+    if ($global:BinoActions.ContainsKey($k)) {
+        # collisione di hash (rarissima): collego il comando direttamente come prima
+        Write-StartLog "Add-BinoClick: collisione hash per $($Btn.Name), collegamento diretto"
+        $Btn.Add_Click($Action); return
+    }
+    $global:BinoActions[$k] = $Action
+    $Btn.Add_Click($global:BinoClickHandler)
+}
+
 function Add-ButtonGrid {
     param(
         [Parameter(Mandatory)]$Tab,
@@ -549,7 +675,7 @@ function Add-ButtonGrid {
         $tooltip = if ($b.Count -gt 4) { $b[4] } else { "" }
         $btn = New-CustomButton $b[0] $x $y $BtnW $BtnH $bg $fg $tooltip
         Register-BinoButton $btn $b $Tab
-        $btn.Add_Click($b[1])
+        Add-BinoClick $btn $b[1]
         $Tab.Controls.Add($btn)
         $i++
     }
@@ -560,6 +686,7 @@ function Clear-TempFiles {
     try {
         Write-Log "Avvio pulizia file temporanei..." "In esecuzione..."
         $totalFreed = 0
+        $skipped = 0
         $paths = @(
             "$env:TEMP",
             "$env:LOCALAPPDATA\Temp",
@@ -571,7 +698,7 @@ function Clear-TempFiles {
                     # Un solo passaggio: misuro e rimuovo ogni file, sommando i byte realmente eliminati
                     Get-ChildItem -Path $p -Recurse -Force -File -ErrorAction SilentlyContinue | ForEach-Object {
                         $len = $_.Length
-                        try { Remove-Item -LiteralPath $_.FullName -Force -ErrorAction Stop; $totalFreed += $len } catch { $null = $_ }
+                        try { Remove-Item -LiteralPath $_.FullName -Force -ErrorAction Stop; $totalFreed += $len } catch { $skipped++ }
                     }
                     Get-ChildItem -Path $p -Recurse -Force -Directory -ErrorAction SilentlyContinue |
                         Sort-Object { $_.FullName.Length } -Descending |
@@ -582,6 +709,7 @@ function Clear-TempFiles {
                 }
             }
         }
+        if ($skipped -gt 0) { Write-Log "[INFO] $skipped file non eliminati perche' in uso o protetti (normale per i file aperti dal sistema)." }
         # Svuota cestino
         try {
             Clear-RecycleBin -Force -ErrorAction Stop
@@ -607,11 +735,19 @@ function Clear-WUCache {
     try {
         Write-Log "Arresto servizi Windows Update..." "In esecuzione..."
         $services = @("wuauserv","bits","cryptSvc","msiserver","UsoSvc","WaaSMedicSvc")
-        foreach ($s in $services) {
-            try { Stop-Service -Name $s -Force -ErrorAction SilentlyContinue; Write-Log "[INFO] Servizio $s arrestato" } catch { Write-StartLog "Errore ignorato: $_" }
+        $wasRunning = @()
+        foreach ($sv in $services) {
+            $svc = Get-Service -Name $sv -ErrorAction SilentlyContinue
+            if (-not $svc) { continue }
+            if ($svc.Status -ne "Running") { Write-Log "[INFO] Servizio $sv gia' fermo"; continue }
+            $wasRunning += $sv
+            try { Stop-Service -Name $sv -Force -ErrorAction Stop } catch { Write-StartLog "Stop $sv : $_" }
+            $svc.Refresh()
+            if ($svc.Status -eq "Stopped") { Write-Log "[INFO] Servizio $sv arrestato" }
+            else { Write-Log "[WARN] Servizio $sv non arrestato (puo' essere protetto dal sistema)" }
         }
         Start-Sleep -Seconds 2
-        
+
         $folders = @(
             "C:\Windows\SoftwareDistribution",
             "C:\Windows\System32\catroot2"
@@ -619,23 +755,21 @@ function Clear-WUCache {
         foreach ($f in $folders) {
             if (Test-Path $f) {
                 try {
-                    # Rinomina invece di cancellare per sicurezza
-                    $backup = "$f.old_$(Get-Date -Format 'yyyyMMdd_HHmmss')"
-                    # Prova a cancellare contenuto
                     Get-ChildItem -Path $f -Recurse -Force -ErrorAction SilentlyContinue | Remove-Item -Force -Recurse -ErrorAction SilentlyContinue
-                    Write-Log "[OK] Cache pulita: $f"
+                    $left = @(Get-ChildItem -Path $f -Force -ErrorAction SilentlyContinue).Count
+                    if ($left -gt 0) { Write-Log "[WARN] Cache pulita solo in parte: $f ($left elemento/i rimasti, file in uso)" }
+                    else { Write-Log "[OK] Cache pulita: $f" }
                 } catch {
                     Write-Log "[WARN] Non riesco a pulire $f : $_"
-                    try { Rename-Item -Path $f -NewName "$f.old" -Force -ErrorAction SilentlyContinue } catch { Write-StartLog "Errore ignorato: $_" }
                 }
             }
         }
-        
+
         Write-Log "Riavvio servizi Windows Update..."
-        foreach ($s in $services) {
-            try { Start-Service -Name $s -ErrorAction SilentlyContinue; Write-Log "[INFO] Servizio $s avviato" } catch { Write-StartLog "Errore ignorato: $_" }
+        foreach ($sv in $wasRunning) {
+            try { Start-Service -Name $sv -ErrorAction Stop; Write-Log "[INFO] Servizio $sv avviato" } catch { Write-Log "[WARN] Servizio $sv non riavviato: $_" }
         }
-        
+
         Write-Log "[OK] Cache Windows Update resettata con successo. Riavvia il PC se Windows Update continua a dare errori." "Completato"
         [System.Windows.Forms.MessageBox]::Show("Cache Windows Update resettata!`r`n`r`nServizi riavviati.`r`nSe Windows Update dava errore 0x800... riprova ora.`r`n`r`nConsigliato: riavvia il PC.", "Completato", [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Information)
     } catch {
@@ -1013,6 +1147,13 @@ function Format-ButtonText {
     }
     return $t
 }
+$global:BtnThemes = @{
+    "#064E3B" = @{ Border = "#10B981"; Hover = "#2563EB"; Down = "#1E40AF" }   # verde
+    "#78350F" = @{ Border = "#F59E0B"; Hover = "#B45309"; Down = "#92400E" }   # arancio
+    "#7F1D1D" = @{ Border = "#DC2626"; Hover = "#B91C1C"; Down = "#991B1B" }   # rosso
+    "#0EA5E9" = @{ Border = "#38BDF8"; Hover = "#0284C7"; Down = "#0369A1" }   # azzurro
+}
+$global:BtnThemeDefault = @{ Border = "#334155"; Hover = "#2563EB"; Down = "#1E40AF" }
 function New-CustomButton {
     param($text, $x, $y, $w=380, $h=58, $bgColor="#064E3B", $fgColor="#F8FAFC", $tooltipText="")
     $btn = New-Object System.Windows.Forms.Button
@@ -1022,18 +1163,13 @@ function New-CustomButton {
     $btn.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
     $btn.FlatAppearance.BorderSize = 1
     
-    if ($bgColor -eq "#064E3B") { $btn.FlatAppearance.BorderColor = [System.Drawing.ColorTranslator]::FromHtml("#10B981") }
-    elseif ($bgColor -eq "#78350F") { $btn.FlatAppearance.BorderColor = [System.Drawing.ColorTranslator]::FromHtml("#F59E0B") }
-    elseif ($bgColor -eq "#7F1D1D") { $btn.FlatAppearance.BorderColor = [System.Drawing.ColorTranslator]::FromHtml("#DC2626") }
-    elseif ($bgColor -eq "#0EA5E9") { $btn.FlatAppearance.BorderColor = [System.Drawing.ColorTranslator]::FromHtml("#38BDF8") }
-    else { $btn.FlatAppearance.BorderColor = [System.Drawing.ColorTranslator]::FromHtml("#334155") }
+    # Colori dalla tabella $global:BtnThemes (bordo, passaggio del mouse, click); colore sconosciuto = tema predefinito
+    $th = $global:BtnThemes[[string]$bgColor]
+    if ($null -eq $th) { $th = $global:BtnThemeDefault }
+    $btn.FlatAppearance.BorderColor = [System.Drawing.ColorTranslator]::FromHtml($th.Border)
 
     # Colore al passaggio del mouse / al click: i comandi verdi diventano blu, gli altri schiariscono il proprio colore
-    if ($bgColor -eq "#064E3B") { $hoverHex = "#2563EB"; $downHex = "#1E40AF" }
-    elseif ($bgColor -eq "#78350F") { $hoverHex = "#B45309"; $downHex = "#92400E" }
-    elseif ($bgColor -eq "#7F1D1D") { $hoverHex = "#B91C1C"; $downHex = "#991B1B" }
-    elseif ($bgColor -eq "#0EA5E9") { $hoverHex = "#0284C7"; $downHex = "#0369A1" }
-    else { $hoverHex = "#2563EB"; $downHex = "#1E40AF" }
+    $hoverHex = $th.Hover; $downHex = $th.Down
     $btn.FlatAppearance.MouseOverBackColor = [System.Drawing.ColorTranslator]::FromHtml($hoverHex)
     $btn.FlatAppearance.MouseDownBackColor = [System.Drawing.ColorTranslator]::FromHtml($downHex)
     $btn.BackColor = [System.Drawing.ColorTranslator]::FromHtml($bgColor)
@@ -1660,8 +1796,11 @@ Legenda: /V = Stato, ModalitaAvvio, Percorso | /SI = IsSigned, Firmatario, Versi
 
             # Metodo PowerShell nativo (più affidabile)
             try {
-                $expResult = Export-WindowsDriver -Online -Destination $destPath -ErrorAction Stop
-                $count = ($expResult | Measure-Object).Count
+                $bg = Invoke-BinoBackground -Message "Esportazione driver in corso (puo' richiedere alcuni minuti)..." -ArgumentList @($destPath) -ScriptBlock {
+                    Export-WindowsDriver -Online -Destination $args[0] -ErrorAction Stop
+                }
+                if ($bg.Errors.Count -gt 0) { throw $bg.Errors[0] }
+                $count = ($bg.Output | Measure-Object).Count
                 Write-Log "[OK] Esportati $count driver in $destPath" "Backup Completato"
                 [System.Windows.Forms.MessageBox]::Show("Backup completato!`r`n`r`nDriver esportati: $count`r`nDestinazione:`r`n$destPath`r`n`r`nPuoi usare il pulsante 'Importa Driver' per ripristinarli su questo o un altro PC.", "Esportazione Completata", [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Information)
                 Start-Process explorer.exe -ArgumentList "`"$destPath`""
@@ -1669,7 +1808,13 @@ Legenda: /V = Stato, ModalitaAvvio, Percorso | /SI = IsSigned, Firmatario, Versi
                 Write-Log "[WARN] Export-WindowsDriver fallito, provo con DISM: $_"
                 $dismCmd = "DISM /Online /Export-Driver /Destination:`"$destPath`""
                 Show-CommandSummary "Esporta Driver via DISM" @($dismCmd)
-                $proc = Start-Process -FilePath "DISM.exe" -ArgumentList "/Online /Export-Driver /Destination:`"$destPath`"" -Wait -NoNewWindow -PassThru
+                $bg2 = Invoke-BinoBackground -Message "Esportazione driver con DISM in corso..." -ArgumentList @($destPath) -ScriptBlock {
+                    $p = Start-Process -FilePath "DISM.exe" -ArgumentList ("/Online /Export-Driver /Destination:`"" + $args[0] + "`"") -Wait -NoNewWindow -PassThru
+                    $p.ExitCode
+                }
+                $dismCode = -1
+                if ($bg2.Output.Count -gt 0) { $dismCode = [int]$bg2.Output[0] }
+                $proc = [PSCustomObject]@{ ExitCode = $dismCode }
                 if ($proc.ExitCode -eq 0) {
                     $count = (Get-ChildItem -Path $destPath -Recurse -Filter "*.inf" -ErrorAction SilentlyContinue | Measure-Object).Count
                     Write-Log "[OK] Esportazione DISM completata: $count INF trovati in $destPath" "Backup Completato"
@@ -1967,7 +2112,9 @@ $toolBtns = @(
         try {
             Show-WaitOverlay "Recupero GPO..."
             Write-Log "[INFO] gpresult /r" "Avviato"
-            $out = gpresult /r 2>&1 | Out-String
+            $bg = Invoke-BinoBackground -Message "Recupero GPO applicate in corso..." -ScriptBlock { gpresult /r 2>&1 | Out-String }
+            if ($bg.Errors.Count -gt 0) { throw $bg.Errors[0] }
+            $out = ($bg.Output -join "`n")
             Write-Log $out "Risultato"
             $csv = Join-Path $global:OutputDir "GPO_Report_${env:COMPUTERNAME}_$(Get-Date -Format yyyyMMdd_HHmmss).txt"
             $out | Out-File $csv -Encoding UTF8
@@ -2745,7 +2892,7 @@ function Show-IRSummaryPopup {
         $btnDir.Text = "Apri cartella"; $btnDir.Size = New-Object System.Drawing.Size(150, 36); $btnDir.Location = New-Object System.Drawing.Point(182, 480)
         $btnDir.BackColor = [System.Drawing.Color]::FromArgb(51, 65, 85); $btnDir.ForeColor = [System.Drawing.Color]::White
         $btnDir.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
-        $btnDir.Add_Click({ try { $dir = if ($IsFolder) { $CsvPath } else { Split-Path -Parent $CsvPath }; Start-Process "explorer.exe" -ArgumentList "`"$dir`"" } catch { } })
+        $btnDir.Add_Click({ try { $dir = if ($IsFolder) { $CsvPath } else { Split-Path -Parent $CsvPath }; Start-Process "explorer.exe" -ArgumentList "`"$dir`"" } catch { $null = $_ } })
         $dlg.Controls.Add($btnDir)
         $btnClose = New-Object System.Windows.Forms.Button
         $btnClose.Text = "Chiudi"; $btnClose.Size = New-Object System.Drawing.Size(150, 36); $btnClose.Location = New-Object System.Drawing.Point(470, 480)
@@ -3116,8 +3263,11 @@ $netBtns = @(
     }, "#064E3B", "#F8FAFC", "Testa la stabilità della connessione tra il PC e il router/gateway di rete locale."),
     @("Test Connessione Porte Rete", {
         Show-CommandSummary "Test Connessione Porte" @("Test-NetConnection 8.8.8.8 -Port 53")
-        $res = Test-NetConnection -ComputerName "8.8.8.8" -Port 53
-        Write-Log "Test Porte Rete (DNS 8.8.8.8:53): Risultato = $($res.TcpTestSucceeded)"
+        $bg = Invoke-BinoBackground -Message "Test connessione verso 8.8.8.8:53 in corso..." -ScriptBlock {
+            (Test-NetConnection -ComputerName "8.8.8.8" -Port 53 -WarningAction SilentlyContinue).TcpTestSucceeded
+        }
+        if ($bg.Errors.Count -gt 0) { Write-Log "[ERRORE] Test-NetConnection: $($bg.Errors[0])" "Errore" }
+        else { Write-Log "Test Porte Rete (DNS 8.8.8.8:53): Risultato = $($bg.Output | Select-Object -Last 1)" }
     }, "#064E3B", "#F8FAFC", "Verifica se la porta di rete remota (es. DNS 53) è raggiungibile e aperta."),
     @("Porte in Ascolto`n(TCP + UDP)", {
         Show-CommandSummary "Porte in Ascolto" @("Get-NetTCPConnection -State Listen", "Get-NetUDPEndpoint", "Associazione porta -> processo (PID)")
@@ -3640,7 +3790,7 @@ $netBtns = @(
             netsh winsock reset 2>&1 | Out-File $log2 -Encoding UTF8
             Write-Log "[OK] Reset eseguito. Log: $log1 , $log2" "Completato"
             Write-Log "[INFO] Riavvio necessario per applicare" "Avviso"
-            if ((Show-ConfirmBox "Riavviare ora il PC?") -eq "Yes") { Restart-Computer -Force }
+            if ((Show-ConfirmBox "Riavviare ora il PC?") -eq "Yes") { Invoke-BinoRestart }
         } catch { Write-Log "[ERRORE] $_" "Errore" } finally { Hide-WaitOverlay }
     }, "#7F1D1D", "#FEE2E2", "Reset completo TCP/IP e Winsock, richiede riavvio")
 )
@@ -3680,11 +3830,16 @@ $maintBtns = @(
     @("Crea Nuovo Punto Ripristino", {
         Show-CommandSummary "Crea Nuovo Punto Ripristino" @("Checkpoint-Computer")
         try {
-            $rpPath = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore"
-            if (Test-Path $rpPath) {
-                Set-ItemProperty -Path $rpPath -Name "SystemRestorePointCreationFrequency" -Value 0 -ErrorAction SilentlyContinue
+            Write-Log "[INFO] Creazione del punto di ripristino in corso: puo' richiedere 1-2 minuti..." "In esecuzione..."
+            $bg = Invoke-BinoBackground -Message "Creazione punto di ripristino in corso..." -ArgumentList @("Manutenzione by BINO - $(Get-Date -Format 'yyyy-MM-dd HH:mm')") -ScriptBlock {
+                $rpPath = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore"
+                if (Test-Path $rpPath) {
+                    Set-ItemProperty -Path $rpPath -Name "SystemRestorePointCreationFrequency" -Value 0 -ErrorAction SilentlyContinue
+                }
+                Checkpoint-Computer -Description $args[0] -RestorePointType "MODIFY_SETTINGS" -ErrorAction Stop
             }
-            Checkpoint-Computer -Description "Manutenzione by BINO - $(Get-Date -Format 'yyyy-MM-dd HH:mm')" -RestorePointType "MODIFY_SETTINGS" -ErrorAction Stop
+            foreach ($w in $bg.Warnings) { Write-Log "[WARN] $w" }
+            if ($bg.Errors.Count -gt 0) { throw $bg.Errors[0] }
             Write-Log "[OK] Punto di ripristino di sistema creato con successo." "Completato"
             [System.Windows.Forms.MessageBox]::Show("Punto di ripristino creato con successo!", "Completato", [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Information)
         } catch {
@@ -3724,7 +3879,9 @@ $maintBtns = @(
             }
             Show-WaitOverlay "Verifica aggiornamenti WinGet..."
             Write-Log "[INFO] Verifica versioni installate vs web..." "Avviato"
-            $listRaw = & winget upgrade 2>&1 | Out-String
+            $bgW = Invoke-BinoBackground -Message "Verifica aggiornamenti WinGet in corso..." -ScriptBlock { & winget upgrade 2>&1 | Out-String }
+            if ($bgW.Errors.Count -gt 0) { throw $bgW.Errors[0] }
+            $listRaw = ($bgW.Output -join "`n")
             Write-Log $listRaw "Risultato verifica"
             if ($listRaw -match "No available upgrade" -or $listRaw -match "Nessun pacchetto" -or $listRaw -match "No applicable update" -or $listRaw -match "Nessun aggiornamento disponibile") {
                 Hide-WaitOverlay
@@ -3814,11 +3971,15 @@ $printerBtns = @(
     @("Svuota Coda di Stampa", {
         Show-CommandSummary "Svuota Coda di Stampa" @("Stop-Service Spooler", "Remove-Item C:\Windows\System32\spool\PRINTERS\*", "Start-Service Spooler")
         try {
+            $spoolDir = Join-Path $env:SystemRoot "System32\spool\PRINTERS"
             Stop-Service -Name Spooler -Force -ErrorAction Stop
             Start-Sleep -Seconds 1
-            Remove-Item -Path "C:\Windows\System32\spool\PRINTERS\*" -Recurse -Force -ErrorAction SilentlyContinue
+            $before = @(Get-ChildItem -LiteralPath $spoolDir -Force -ErrorAction SilentlyContinue).Count
+            Remove-Item -Path (Join-Path $spoolDir "*") -Recurse -Force -ErrorAction SilentlyContinue
+            $left = @(Get-ChildItem -LiteralPath $spoolDir -Force -ErrorAction SilentlyContinue).Count
             Start-Service -Name Spooler -ErrorAction Stop
-            Write-Log "Coda di stampa svuotata e Spooler riavviato correttamente."
+            if ($left -gt 0) { Write-Log "[WARN] Spooler riavviato, ma $left elemento/i su $before non sono stati eliminati dalla coda." }
+            else { Write-Log "[OK] Coda di stampa svuotata ($before elemento/i) e Spooler riavviato correttamente." }
         } catch {
             Write-Log "[ERRORE] Impossibile gestire lo Spooler: $_"
             [System.Windows.Forms.MessageBox]::Show("Errore durante lo svuotamento della coda: $_", "Errore Spooler", [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Error)
@@ -3836,12 +3997,20 @@ $printerBtns = @(
         if ($choice -eq [System.Windows.Forms.DialogResult]::Yes) {
             Show-CommandSummary "Eliminazione Stampanti e Code" @("Stop-Service Spooler", "Remove-Item Printers\*.*", "Start-Service Spooler", "Get-Printer | Remove-Printer")
             try {
-                Stop-Service -Name Spooler -Force -ErrorAction SilentlyContinue
+                Stop-Service -Name Spooler -Force -ErrorAction Stop
+                Start-Sleep -Seconds 1
                 Remove-Item -Path "$env:systemroot\System32\Spool\Printers\*.*" -Recurse -Force -ErrorAction SilentlyContinue
-                Start-Service -Name Spooler
+                Start-Service -Name Spooler -ErrorAction Stop
                 Get-Printer -ErrorAction SilentlyContinue | Remove-Printer -ErrorAction SilentlyContinue
-                Write-Log "[OK] Tutte le stampanti e le code di stampa sono state rimosse con successo." "Completato"
-                [System.Windows.Forms.MessageBox]::Show("Stampanti e code rimosse con successo!", "Completato", [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Information)
+                $remaining = @(Get-Printer -ErrorAction SilentlyContinue).Count
+                if ($remaining -gt 0) {
+                    $doneMsg = "Operazione terminata, ma $remaining stampante/i non sono state rimosse (in uso o protette)."
+                    Write-Log "[WARN] $doneMsg" "Completato"
+                } else {
+                    $doneMsg = "Stampanti e code rimosse con successo!"
+                    Write-Log "[OK] Tutte le stampanti e le code di stampa sono state rimosse con successo." "Completato"
+                }
+                [System.Windows.Forms.MessageBox]::Show($doneMsg, "Completato", [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Information)
             } catch {
                 Write-Log "[ERRORE] Impossibile completare la rimozione delle stampanti: $_" "Errore"
                 [System.Windows.Forms.MessageBox]::Show("Errore durante la rimozione:`r`n$_", "Errore", [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Error)
@@ -3856,13 +4025,22 @@ $printerBtns = @(
         if ($choice -eq [System.Windows.Forms.DialogResult]::Yes) {
             Show-CommandSummary "Pulizia Profonda Stampanti e Driver" @("Stop-Service Spooler", "Remove-Item Printers\*.*", "Get-Printer | Remove-Printer", "Remove-PrinterDriver")
             try {
-                Stop-Service -Name Spooler -Force -ErrorAction SilentlyContinue
+                Stop-Service -Name Spooler -Force -ErrorAction Stop
+                Start-Sleep -Seconds 1
                 Remove-Item -Path "$env:systemroot\System32\Spool\Printers\*.*" -Recurse -Force -ErrorAction SilentlyContinue
-                Start-Service -Name Spooler
+                Start-Service -Name Spooler -ErrorAction Stop
                 Get-Printer -ErrorAction SilentlyContinue | Remove-Printer -ErrorAction SilentlyContinue
-                Get-PrinterDriver | Remove-PrinterDriver -ErrorAction SilentlyContinue
-                Write-Log "[OK] Pulizia profonda di stampanti e driver completata." "Completato"
-                [System.Windows.Forms.MessageBox]::Show("Tutte le stampanti e i driver di stampa sono stati completamente rimossi!", "Completato", [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Information)
+                Get-PrinterDriver -ErrorAction SilentlyContinue | Remove-PrinterDriver -ErrorAction SilentlyContinue
+                $remP = @(Get-Printer -ErrorAction SilentlyContinue).Count
+                $remD = @(Get-PrinterDriver -ErrorAction SilentlyContinue).Count
+                if ($remP -gt 0 -or $remD -gt 0) {
+                    $doneMsg = "Pulizia terminata. Restano $remP stampante/i e $remD driver (in uso o di sistema, es. driver integrati di Windows)."
+                    Write-Log "[WARN] $doneMsg" "Completato"
+                } else {
+                    $doneMsg = "Tutte le stampanti e i driver di stampa sono stati completamente rimossi!"
+                    Write-Log "[OK] Pulizia profonda di stampanti e driver completata." "Completato"
+                }
+                [System.Windows.Forms.MessageBox]::Show($doneMsg, "Completato", [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Information)
             } catch {
                 Write-Log "[ERRORE] Errore durante la pulizia profonda dei driver: $_" "Errore"
                 [System.Windows.Forms.MessageBox]::Show("Errore durante la pulizia profonda:`r`n$_", "Errore", [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Error)
@@ -3945,12 +4123,18 @@ $secBtns = @(
         Show-WaitOverlay -msg "Avvio scansione rapida Defender (2-5 min)..."
         try {
             Write-Log "Avvio scansione rapida Windows Defender..."
+            $scanFailed = $false
             try {
                 $mpPath = "C:\Program Files\Windows Defender\MpCmdRun.exe"
-                if (Test-Path $mpPath) { Start-Process $mpPath -ArgumentList "-Scan -ScanType 1" -Wait -NoNewWindow; Write-Log "[OK] Scansione rapida completata via MpCmdRun" }
-                else { Start-MpScan -ScanType QuickScan; Write-Log "[OK] Scansione avviata via PowerShell" }
-            } catch { Write-Log "[ERRORE] Impossibile avviare scan: $_" }
-            Write-Log "Scansione Defender completata con successo" "Completato"
+                $bg = Invoke-BinoBackground -Message "Scansione rapida Defender in corso (2-5 min)..." -ArgumentList @($mpPath) -ScriptBlock {
+                    if (Test-Path $args[0]) { Start-Process $args[0] -ArgumentList "-Scan -ScanType 1" -Wait -NoNewWindow; "mp" }
+                    else { Start-MpScan -ScanType QuickScan -ErrorAction Stop; "ps" }
+                }
+                if ($bg.Errors.Count -gt 0) { throw $bg.Errors[0] }
+                if ($bg.Output -contains "mp") { Write-Log "[OK] Scansione rapida completata via MpCmdRun" }
+                else { Write-Log "[OK] Scansione rapida completata via PowerShell" }
+            } catch { $scanFailed = $true; Write-Log "[ERRORE] Impossibile eseguire la scansione: $_" "Errore" }
+            if (-not $scanFailed) { Write-Log "Scansione Defender completata con successo" "Completato" }
         } catch { Write-Log "[ERRORE] $_" "Errore" } finally { Hide-WaitOverlay }
     }, "#78350F", "#FFFFFF", "Esegue scansione rapida antivirus con Windows Defender (MpCmdRun) per controllo veloce malware."),
 
@@ -4305,35 +4489,40 @@ $secBtns = @(
 
 $tweakBtns = @(
 @("Ripristina Menu Contestuale Classico W11", {
-        $msg = "Vuoi ripristinare il menu contestuale CLASSICO di Windows 10 su Windows 11?`r`n`r`nVerrà creata la chiave:`r`nHKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32`r`n`r`nDopo sarà necessario riavviare Esplora Risorse.`r`n`r`nVuoi procedere?"
+        $msg = "Vuoi ripristinare il menu contestuale CLASSICO di Windows 10 su Windows 11?`r`n`r`nVerranno create DUE chiavi (dopo l'aggiornamento KB5132061 di novembre 2026 la sola prima non basta più):`r`nHKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32`r`nHKCU\Software\Classes\CLSID\{51668040-5e31-4023-bbe3-149163bd80f1}\InprocServer32`r`n`r`nDopo sarà necessario riavviare Esplora Risorse.`r`n`r`nVuoi procedere?"
         $choice = [System.Windows.Forms.MessageBox]::Show($msg, "Conferma - Menu Classico", [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Question)
         if ($choice -eq [System.Windows.Forms.DialogResult]::Yes) {
             Show-CommandSummary "Ripristino Menu Contestuale Classico W11" @(
-                'New-Item -Path "HKCU:\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32" -Force',
-                'Set (Default) = "" [REG_SZ]',
-                'Equivalente a: reg add "HKCU\...\InprocServer32" /f /ve'
+                'reg add "HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32" /ve /f',
+                'reg add "HKCU\Software\Classes\CLSID\{51668040-5e31-4023-bbe3-149163bd80f1}\InprocServer32" /ve /f',
+                'Valore (Default) vuoto [REG_SZ] in entrambe le chiavi + verifica',
+                'Riavvio di Esplora Risorse (facoltativo)'
             )
             try {
-                $regPath = "HKCU:\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32"
                 Write-Log "Ripristino del menu contestuale classico di Windows 11..." "In esecuzione..."
-                if (-not (Test-Path $regPath)) {
-                    New-Item -Path $regPath -Force | Out-Null
-                    Write-Log "[OK] Chiave registro creata: $regPath"
+                Write-Log "[INFO] Modifica applicata al profilo utente: $env:USERDOMAIN\$env:USERNAME"
+                $clsids = @("{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}", "{51668040-5e31-4023-bbe3-149163bd80f1}")
+                $failed = 0
+                foreach ($c in $clsids) {
+                    $regKey = "HKCU\Software\Classes\CLSID\$c\InprocServer32"
+                    & reg.exe add $regKey /ve /f 2>&1 | Out-Null
+                    $okKey = $false
+                    if ($LASTEXITCODE -eq 0) {
+                        $k = Get-Item -LiteralPath ("Registry::HKEY_CURRENT_USER\Software\Classes\CLSID\$c\InprocServer32") -ErrorAction SilentlyContinue
+                        if ($k -and (@($k.GetValueNames()) -contains "")) { $okKey = $true }
+                    }
+                    if ($okKey) { Write-Log "[OK] Chiave impostata: $c" }
+                    else { $failed++; Write-Log "[ERRORE] Chiave non impostata: $c" "Errore" }
                 }
-                try {
-                    Set-ItemProperty -LiteralPath $regPath -Name "(default)" -Value "" -ErrorAction Stop | Out-Null
-                } catch {
-                    & reg add "HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32" /f /ve | Out-Null
-                }
-                Write-Log "" 
-                Write-Log "[OK] Menu classico ripristinato!" "Completato"
-                $restart = [System.Windows.Forms.MessageBox]::Show("Menu classico ripristinato con successo!`r`n`r`nVuoi riavviare ora Esplora Risorse per applicare subito la modifica?", "Riavvio Explorer", [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Question)
+                if ($failed -gt 0) { throw "Impossibile creare $failed chiave/i di registro." }
+                Write-Log ""
+                Write-Log "[OK] Chiavi del menu classico scritte!" "Completato"
+                Write-Log "[INFO] Se dopo il riavvio di Esplora Risorse compare ancora il menu moderno, la tua build potrebbe non supportare questa modifica: Shift + tasto destro (o Shift + F10) apre comunque il menu completo."
+                $restart = [System.Windows.Forms.MessageBox]::Show("Chiavi del menu classico scritte con successo!`r`n`r`nVuoi riavviare ora Esplora Risorse per applicare subito la modifica?", "Riavvio Explorer", [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Question)
                 if ($restart -eq [System.Windows.Forms.DialogResult]::Yes) {
                     Write-Log "Riavvio Esplora Risorse in corso..."
-                    try { taskkill /f /im explorer.exe 2>&1 | Out-Null } catch { Write-StartLog "Errore ignorato: $_" }
-                    Start-Sleep -Seconds 1
-                    Start-Process explorer.exe
-                    Write-Log "[OK] Explorer riavviato - menu classico attivo!" "Completato"
+                    Restart-BinoExplorer
+                    Write-Log "[OK] Explorer riavviato: fai clic destro su un file per verificare il menu." "Completato"
                 } else {
                     Write-Log "[NOTA] Riavvia Esplora Risorse o riavvia il PC per vedere il menu classico." "Completato"
                 }
@@ -4344,30 +4533,41 @@ $tweakBtns = @(
         } else {
             Write-Log "[INFO] Operazione annullata dall'utente." "Annullato"
         }
-    }, "#78350F", "#F8FAFC", "Converte il tuo comando batch 'reg add ... /f /ve' in PowerShell nativo per ripristinare il menu contestuale classico di Windows 10 su Windows 11."),
+    }, "#78350F", "#F8FAFC", "Ripristina il menu contestuale classico di Windows 10 su Windows 11. Dal Windows Update di novembre 2026 (KB5132061) servono due chiavi di registro: il comando le imposta entrambe."),
 @("Ripristina Menu Moderno Win 11 (Annulla)", {
-        $msg = "Vuoi tornare al menu contestuale MODERNO di Windows 11?`r`n`r`nVerrà eliminata la chiave:`r`nHKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}`r`n`r`nVuoi procedere?"
+        $msg = "Vuoi tornare al menu contestuale MODERNO di Windows 11?`r`n`r`nVerranno eliminate le chiavi:`r`nHKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}`r`nHKCU\Software\Classes\CLSID\{51668040-5e31-4023-bbe3-149163bd80f1}`r`n`r`nVuoi procedere?"
         $choice = [System.Windows.Forms.MessageBox]::Show($msg, "Conferma - Menu Moderno", [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Question)
         if ($choice -eq [System.Windows.Forms.DialogResult]::Yes) {
-            Show-CommandSummary "Ripristino Menu Moderno W11" @('Remove-Item "HKCU:\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}" -Recurse -Force')
+            Show-CommandSummary "Ripristino Menu Moderno W11" @(
+                'reg delete "HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}" /f',
+                'reg delete "HKCU\Software\Classes\CLSID\{51668040-5e31-4023-bbe3-149163bd80f1}" /f'
+            )
             try {
-                $regPath = "HKCU:\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}"
-                if (Test-Path $regPath) {
-                    Remove-Item -Path $regPath -Recurse -Force -ErrorAction Stop
-                    Write-Log "[OK] Chiave rimossa: $regPath - Menu moderno ripristinato!" "Completato"
+                $clsids = @("{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}", "{51668040-5e31-4023-bbe3-149163bd80f1}")
+                $removed = 0
+                foreach ($c in $clsids) {
+                    $regPath = "HKCU:\Software\Classes\CLSID\$c"
+                    if (Test-Path -LiteralPath $regPath) {
+                        Remove-Item -LiteralPath $regPath -Recurse -Force -ErrorAction Stop
+                        $removed++
+                        Write-Log "[OK] Chiave rimossa: $regPath"
+                    }
+                }
+                if ($removed -gt 0) {
+                    Write-Log "[OK] Menu moderno ripristinato!" "Completato"
                     $restart = [System.Windows.Forms.MessageBox]::Show("Menu moderno ripristinato!`r`nVuoi riavviare Esplora Risorse?", "Riavvio Explorer", [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Question)
                     if ($restart -eq [System.Windows.Forms.DialogResult]::Yes) {
-                        taskkill /f /im explorer.exe 2>&1 | Out-Null; Start-Sleep 1; Start-Process explorer.exe
+                        Restart-BinoExplorer
                         Write-Log "[OK] Explorer riavviato." "Completato"
                     }
                 } else {
-                    Write-Log "[INFO] Menu moderno già attivo (chiave non presente)." "Completato"
+                    Write-Log "[INFO] Menu moderno già attivo (chiavi non presenti)." "Completato"
                 }
             } catch {
                 Write-Log "[ERRORE] $_" "Errore"
             }
         }
-    }, "#1E40AF", "#F8FAFC", "Rimuove la modifica e ripristina il menu contestuale moderno di Windows 11 con 'Mostra altre opzioni'."),
+    }, "#1E40AF", "#F8FAFC", "Rimuove le chiavi di registro (entrambe, anche quella introdotta dopo KB5132061) e ripristina il menu contestuale moderno di Windows 11 con 'Mostra altre opzioni'."),
 @("Ripristina Cache Microsoft Store", {
         Show-CommandSummary "Ripristino Cache Microsoft Store" @("wsreset.exe")
         Write-Log "Avvio ripristino della cache dello Store..."
@@ -4382,9 +4582,7 @@ $tweakBtns = @(
         Show-CommandSummary "Riavvia Esplora Risorse" @("taskkill /f /im explorer.exe", "start explorer.exe")
         try {
             Write-Log "Riavvio di Esplora Risorse in corso..."
-            taskkill /f /im explorer.exe 2>&1 | Out-Null
-            Start-Sleep -Seconds 1
-            Start-Process explorer.exe
+            Restart-BinoExplorer
             Write-Log "[OK] Esplora Risorse riavviato con successo." "Completato"
         } catch {
             Write-Log "[ERRORE] Riavvia Esplora Risorse: $_" "Errore"
@@ -5703,6 +5901,19 @@ $irBtns = @(
             $shells = '(?i)^(cmd|powershell|pwsh|wscript|cscript|mshta|rundll32|regsvr32|certutil|bitsadmin|msbuild|installutil)\.exe$'
             $sys32 = Join-Path $env:SystemRoot "System32"
             $nCheck = 0
+            # v4.0.5: lo strumento non deve segnalare se stesso. Si esclude dal solo controllo della firma
+            # il processo in esecuzione (PID e percorso dell'exe); le altre regole (percorso, riga di comando,
+            # padre) restano attive anche su di lui. L'esclusione e' dichiarata nella riga Info finale.
+            $selfPid = [int]$PID
+            $selfExe = $null
+            try { $selfExe = [string][System.Diagnostics.Process]::GetCurrentProcess().MainModule.FileName } catch { $null = $_ }
+            $nSelf = 0
+            # Software noto e non firmato (falsi positivi tipici): vale solo se percorso E processo padre
+            # corrispondono, cosi' un mongod.exe messo altrove o lanciato da altro non viene escluso.
+            $knownUnsigned = @(
+                @{ Nome = "UniFi mongod"; Path = '(?i)\\Ubiquiti UniFi\\bin\\mongod\.exe$'; Parent = '(?i)^javaw?\.exe$' }
+            )
+            $nKnown = 0
             foreach ($key in @($table.Keys)) {
                 $p = $table[$key]
                 $name = [string]$p.Name
@@ -5717,7 +5928,12 @@ $irBtns = @(
                 if (-not $liv -and $path -match $suspPath) { $liv = "Medio"; $why = "eseguibile in una cartella scrivibile dagli utenti" }
                 if ($cmd -and $cmd -match $badRx) { $liv = "Alto"; $why = "riga di comando con offuscamento, download o strumenti di attacco" }
                 if ($parentName -match $webParents -and $name -match $shells) { $liv = "Alto"; $why = ("{0} avviato da {1}: possibile webshell o exploit" -f $name, $parentName) }
-                if ($path -and -not $liv -and $nCheck -lt 150 -and -not $path.StartsWith($env:SystemRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
+                $isSelf = ([int]$p.ProcessId -eq $selfPid) -or ($selfExe -and $path -and ($path -ieq $selfExe))
+                $isKnown = $false
+                if ($path -and -not $isSelf) { foreach ($k in $knownUnsigned) { if ($path -match $k.Path -and $parentName -match $k.Parent) { $isKnown = $true } } }
+                if ($isSelf -and -not $liv) { $nSelf++ }
+                elseif ($isKnown -and -not $liv) { $nKnown++ }
+                elseif ($path -and -not $liv -and $nCheck -lt 150 -and -not $path.StartsWith($env:SystemRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
                     $nCheck++
                     $st = Get-IRSignature $path
                     if ($st -eq "HashMismatch") { $liv = "Alto"; $why = "la firma digitale non corrisponde al file (file modificato)" }
@@ -5727,7 +5943,7 @@ $irBtns = @(
                     [void]$find.Add((New-SecFinding $liv ("Processo {0} (PID {1})" -f $name, $p.ProcessId) ("{0} | Percorso: {1} | Riga di comando: {2} | Padre: {3}" -f $why, $path, (Limit-IRText $cmd 160), $parentName)))
                 }
             }
-            [void]$find.Add((New-SecFinding "Info" "Riepilogo" ("Processi esaminati: {0} | firme controllate: {1}" -f $table.Count, $nCheck)))
+            [void]$find.Add((New-SecFinding "Info" "Riepilogo" ("Processi esaminati: {0} | firme controllate: {1} | esclusi dal controllo firma: {2} (strumento stesso: {3}, software noto: {4})" -f $table.Count, $nCheck, ($nSelf + $nKnown), $nSelf, $nKnown)))
             if (@($find | Where-Object { $_.Livello -eq "Alto" -or $_.Livello -eq "Medio" }).Count -eq 0) { [void]$find.Add((New-SecFinding "OK" "Processi" "Nessun processo sospetto rilevato.")) }
             Show-SecFindings $find "Processi_Sospetti"
         } catch { Write-Log "[ERRORE] Analisi processi: $_" "Errore" } finally { Hide-WaitOverlay }
@@ -8280,7 +8496,7 @@ foreach ($b in $dismSorted) {
         $btn.FlatAppearance.BorderColor = [System.Drawing.ColorTranslator]::FromHtml("#3B82F6")
     }
     Register-BinoButton $btn $b $tabDISM
-    $btn.Add_Click($b[1]); $tabDISM.Controls.Add($btn)
+    Add-BinoClick $btn $b[1]; $tabDISM.Controls.Add($btn)
     $dismIdx++
 }
 
