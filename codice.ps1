@@ -2,7 +2,7 @@
 # AUTO-ELEVAZIONE PRIVILEGI AMMINISTRATORE E NASCONDIMENTO CONSOLE - CON LOG DEBUG
 # ==============================================================================
 $global:DebugStartup = $false  # Metti a $true se vuoi VEDERE gli errori rossi all'avvio
-$scriptVersion = "v4.0.10"  # storico modifiche in CHANGELOG.md
+$scriptVersion = "v4.0.12"  # storico modifiche in CHANGELOG.md
 $global:StartLogFile = Join-Path $env:TEMP "Bino_Startup_Log.txt"
 
 # Funzione di log avvio (prima che parta la GUI)
@@ -4488,18 +4488,18 @@ $secBtns = @(
 )
 
 $tweakBtns = @(
-@("Ripristina Menu Contestuale Classico W11", {
-        $msg = "Vuoi ripristinare il menu contestuale CLASSICO di Windows 10 su Windows 11?`r`n`r`nVerranno create DUE chiavi (dopo l'aggiornamento KB5132061 di novembre 2026 la sola prima non basta più):`r`nHKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32`r`nHKCU\Software\Classes\CLSID\{51668040-5e31-4023-bbe3-149163bd80f1}\InprocServer32`r`n`r`nDopo sarà necessario riavviare Esplora Risorse.`r`n`r`nVuoi procedere?"
+@("Ripristina Menu Contestuale Classico Completo W11", {
+        $msg = "Vuoi ripristinare il menu contestuale CLASSICO completo di Windows 10 su Windows 11?`r`n`r`nVerranno create DUE chiavi (dopo l'aggiornamento KB5132061 di novembre 2026 la sola prima non basta più):`r`nHKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32`r`nHKCU\Software\Classes\CLSID\{51668040-5e31-4023-bbe3-149163bd80f1}\InprocServer32`r`n`r`nDopo sarà necessario riavviare Esplora Risorse.`r`n`r`nVuoi procedere?"
         $choice = [System.Windows.Forms.MessageBox]::Show($msg, "Conferma - Menu Classico", [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Question)
         if ($choice -eq [System.Windows.Forms.DialogResult]::Yes) {
-            Show-CommandSummary "Ripristino Menu Contestuale Classico W11" @(
+            Show-CommandSummary "Ripristino Menu Contestuale Completo W11" @(
                 'reg add "HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32" /ve /f',
                 'reg add "HKCU\Software\Classes\CLSID\{51668040-5e31-4023-bbe3-149163bd80f1}\InprocServer32" /ve /f',
                 'Valore (Default) vuoto [REG_SZ] in entrambe le chiavi + verifica',
                 'Riavvio di Esplora Risorse (facoltativo)'
             )
             try {
-                Write-Log "Ripristino del menu contestuale classico di Windows 11..." "In esecuzione..."
+                Write-Log "Ripristino del menu contestuale completo di Windows 11..." "In esecuzione..."
                 Write-Log "[INFO] Modifica applicata al profilo utente: $env:USERDOMAIN\$env:USERNAME"
                 $clsids = @("{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}", "{51668040-5e31-4023-bbe3-149163bd80f1}")
                 $failed = 0
@@ -4517,7 +4517,7 @@ $tweakBtns = @(
                 if ($failed -gt 0) { throw "Impossibile creare $failed chiave/i di registro." }
                 Write-Log ""
                 Write-Log "[OK] Chiavi del menu classico scritte!" "Completato"
-                Write-Log "[INFO] Se dopo il riavvio di Esplora Risorse compare ancora il menu moderno, la tua build potrebbe non supportare questa modifica: Shift + tasto destro (o Shift + F10) apre comunque il menu completo."
+                Write-Log "[INFO] Se dopo il riavvio di Esplora Risorse compare ancora il menu moderno ridotto, la tua build potrebbe non supportare questa modifica: Shift + tasto destro (o Shift + F10) apre comunque il menu completo."
                 $restart = [System.Windows.Forms.MessageBox]::Show("Chiavi del menu classico scritte con successo!`r`n`r`nVuoi riavviare ora Esplora Risorse per applicare subito la modifica?", "Riavvio Explorer", [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Question)
                 if ($restart -eq [System.Windows.Forms.DialogResult]::Yes) {
                     Write-Log "Riavvio Esplora Risorse in corso..."
@@ -4534,11 +4534,11 @@ $tweakBtns = @(
             Write-Log "[INFO] Operazione annullata dall'utente." "Annullato"
         }
     }, "#78350F", "#F8FAFC", "Ripristina il menu contestuale classico di Windows 10 su Windows 11. Dal Windows Update di novembre 2026 (KB5132061) servono due chiavi di registro: il comando le imposta entrambe."),
-@("Ripristina Menu Moderno Win 11 (Annulla)", {
-        $msg = "Vuoi tornare al menu contestuale MODERNO di Windows 11?`r`n`r`nVerranno eliminate le chiavi:`r`nHKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}`r`nHKCU\Software\Classes\CLSID\{51668040-5e31-4023-bbe3-149163bd80f1}`r`n`r`nVuoi procedere?"
+@("Ripristina Menu Moderno Ridotto Win 11", {
+        $msg = "Vuoi tornare al menu contestuale MODERNO ridotto di Windows 11?`r`n`r`nVerranno eliminate le chiavi:`r`nHKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}`r`nHKCU\Software\Classes\CLSID\{51668040-5e31-4023-bbe3-149163bd80f1}`r`n`r`nVuoi procedere?"
         $choice = [System.Windows.Forms.MessageBox]::Show($msg, "Conferma - Menu Moderno", [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Question)
         if ($choice -eq [System.Windows.Forms.DialogResult]::Yes) {
-            Show-CommandSummary "Ripristino Menu Moderno W11" @(
+            Show-CommandSummary "Ripristino Menu Moderno Ridotto W11" @(
                 'reg delete "HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}" /f',
                 'reg delete "HKCU\Software\Classes\CLSID\{51668040-5e31-4023-bbe3-149163bd80f1}" /f'
             )
@@ -4554,7 +4554,7 @@ $tweakBtns = @(
                     }
                 }
                 if ($removed -gt 0) {
-                    Write-Log "[OK] Menu moderno ripristinato!" "Completato"
+                    Write-Log "[OK] Menu moderno ridotto ripristinato!" "Completato"
                     $restart = [System.Windows.Forms.MessageBox]::Show("Menu moderno ripristinato!`r`nVuoi riavviare Esplora Risorse?", "Riavvio Explorer", [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Question)
                     if ($restart -eq [System.Windows.Forms.DialogResult]::Yes) {
                         Restart-BinoExplorer
@@ -8810,6 +8810,19 @@ try {
     if ($padX -lt 3) { $padX = 3 }
     $tabControl.Padding = New-Object System.Drawing.Point($padX, 5)
 } catch { Write-StartLog "Adattamento schede non riuscito: $_" }
+
+# ORDINE DELLE SCHEDE: le schede restano create nell'ordine del codice, qui le dispongo nell'ordine voluto.
+# Va fatto PRIMA di collegare l'evento di cambio scheda (controllo Veeam / avviso AD) per non attivarlo.
+try {
+    $tabOrder = @($tabDiag, $tabDISM, $tabTools, $tabMaint, $tabTweaks, $tabO365, $tabNet, $tabPrinters, $tabSec, $tabUSB, $tabAD, $tabIR)
+    if ($tabOrder.Count -eq $tabControl.TabPages.Count) {
+        $tabControl.SuspendLayout()
+        foreach ($tp in $tabOrder) { $tabControl.TabPages.Remove($tp) }
+        foreach ($tp in $tabOrder) { [void]$tabControl.TabPages.Add($tp) }
+        $tabControl.SelectedTab = $tabDiag
+        $tabControl.ResumeLayout()
+    } else { Write-StartLog "Riordino schede saltato: attese $($tabOrder.Count) schede, trovate $($tabControl.TabPages.Count)" }
+} catch { Write-StartLog "Riordino schede non riuscito: $_"; try { $tabControl.ResumeLayout() } catch { $null = $_ } }
 
 # A finestra visibile misuro la barra delle schede e distribuisco lo spazio libero tra le schede,
 # cosi' riempiono tutta la larghezza disponibile senza risultare ammassate (e senza uscire dalla barra).
