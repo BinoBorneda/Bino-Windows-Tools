@@ -7,4 +7,4 @@ Avvialo con Powershell in modalità amministratore ! o scarica direttamente l'EX
 
 Per evitare di avere il messaggio di sistema che avvisa sulla sicurezza puoi installare il certificato e mettere in Trust il BinoTool installando il certificato inlcuso
 
-I'm working on a FULL English version !  please wait a little bit more, temporary you can try beta ver 4.0.57ENG THANKS !!
+Ready also english version v5.0.58_ENG !
