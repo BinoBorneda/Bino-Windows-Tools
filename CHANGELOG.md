@@ -1,6 +1,8 @@
 # Storico modifiche - Strumento di manutenzione (codice.ps1)
 
 Fino alla v4.0.5 questo elenco era un commento sulla riga 5 dello script; da v4.0.6 vive qui.
+- **v4.1.8**: (IT/EN) l'avviso di attesa non mostra piu' le righe di dettaglio degli elenchi (quelle rientrate, es. le voci di 'Programmi in avvio'), ma solo i messaggi di avanzamento.
+- **v4.1.7**: versione inglese, report 'Startup Programs': intestazioni delle colonne HTML in inglese e file rinominati Startup_Programs_*.
 - **v4.1.6**: 'Sessioni RDP' (IT/EN): le sessioni dalla console del PC non sono piu' contate come accessi Desktop remoto e non generano avvisi (neppure fuori orario); il loro numero e' riportato a parte.
 - **v4.1.5**: 'Sessioni RDP' (IT/EN): l'accesso dalla console locale ('LOCALE' su Windows in italiano) non viene piu' segnalato come indirizzo pubblico; nella versione inglese la barra in basso mostra 'Help:' invece di 'Guida:'.
 - **v4.1.4**: versione inglese, tradotti anche Windows Update forzato, BitLocker, ripristino del registro, popup AD, preferiti e ricerca, messaggi di avvio; versione inglese, tradotti i controlli remoti (elenco controlli, diagnosi WinRM, messaggi, credenziali, TrustedHosts, intestazioni della griglia); versione definita in un solo punto del launcher ($global:BinoVersion), usata da IT, EN e build.
