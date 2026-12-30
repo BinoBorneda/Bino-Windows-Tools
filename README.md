@@ -1,4 +1,4 @@
-# Bino Tool Windows OS
+# Bino Tool per Windows OS
 Il Tool di Bino per sistemare problemi di Windows
 
 Questo script è stato creato con l'aiuto della AI (META - Gemini - Claude)
