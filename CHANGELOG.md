@@ -1,6 +1,10 @@
 # Storico modifiche - Strumento di manutenzione (codice.ps1)
 
 Fino alla v4.0.5 questo elenco era un commento sulla riga 5 dello script; da v4.0.6 vive qui.
+- **v4.1.12**: versione inglese, i comandi DISM usano l'opzione /English, quindi console, finestre e report driver sono in inglese anche su Windows in italiano.
+- **v4.1.11**: (IT/EN) 'Chi blocca l'unita'': eliminati i falsi positivi (righe di comando che contengono 'PortName:\' scambiate per l'unita' E:, condivisioni amministrative come E$).
+- **v4.1.10**: (IT/EN) 'Chi blocca l'unita'' riscritto: controlla processi e righe di comando, finestre di Esplora file, condivisioni, paging, BinoTool stesso, l'evento 225 di Windows e, se presente, handle.exe; non dichiara piu' libera l'unita'. L'espulsione segnala se l'unita' e' ancora presente.
+- **v4.1.9**: versione inglese, tradotti i popup rimasti a meta' (sblocco log Security), la finestra di winget, il testo informativo 'About' e alcuni esiti di Windows Update.
 - **v4.1.8**: (IT/EN) l'avviso di attesa non mostra piu' le righe di dettaglio degli elenchi (quelle rientrate, es. le voci di 'Programmi in avvio'), ma solo i messaggi di avanzamento.
 - **v4.1.7**: versione inglese, report 'Startup Programs': intestazioni delle colonne HTML in inglese e file rinominati Startup_Programs_*.
 - **v4.1.6**: 'Sessioni RDP' (IT/EN): le sessioni dalla console del PC non sono piu' contate come accessi Desktop remoto e non generano avvisi (neppure fuori orario); il loro numero e' riportato a parte.
