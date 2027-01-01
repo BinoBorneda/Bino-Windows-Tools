@@ -1,6 +1,7 @@
 # Storico modifiche - Strumento di manutenzione (codice.ps1)
 
 Fino alla v4.0.5 questo elenco era un commento sulla riga 5 dello script; da v4.0.6 vive qui.
+- **v4.1.13**: versione inglese, completati AD-TOOLs (testi, valori e nomi dei file); in tutti i CSV salvati dalla versione inglese le intestazioni e i valori di stato sono in inglese (il file di riferimento del confronto porte resta invariato); tradotti i nomi degli altri report.
 - **v4.1.12**: versione inglese, i comandi DISM usano l'opzione /English, quindi console, finestre e report driver sono in inglese anche su Windows in italiano.
 - **v4.1.11**: (IT/EN) 'Chi blocca l'unita'': eliminati i falsi positivi (righe di comando che contengono 'PortName:\' scambiate per l'unita' E:, condivisioni amministrative come E$).
 - **v4.1.10**: (IT/EN) 'Chi blocca l'unita'' riscritto: controlla processi e righe di comando, finestre di Esplora file, condivisioni, paging, BinoTool stesso, l'evento 225 di Windows e, se presente, handle.exe; non dichiara piu' libera l'unita'. L'espulsione segnala se l'unita' e' ancora presente.
